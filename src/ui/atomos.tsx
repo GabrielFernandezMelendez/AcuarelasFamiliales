@@ -1,4 +1,5 @@
 import { useState, type ButtonHTMLAttributes } from 'react';
+import hoja from '../assets/acuarela/hoja.png';
 import type { Persona } from '../dominio/club';
 
 type Tipo = 'principal' | 'normal' | 'texto';
@@ -51,11 +52,5 @@ export function BotonConfirmar({ texto, pregunta, si, onSi }: { texto: string; p
   );
 }
 
-/** Hoja que hace de flecha: la punta señala al rodillo. */
-export const Hoja = ({ espejo }: { espejo?: boolean }) => (
-  <svg className={`hoja ${espejo ? 'espejo' : ''}`} viewBox="0 0 64 56" aria-hidden="true">
-    <path d="M63 28C50 8 32 1 16 6 7 9 5 19 9 28c-4 9-2 19 7 22 16 5 34-2 47-22z" fill="#7cc08f" />
-    <path d="M63 28C50 48 32 55 16 50 7 47 5 37 9 28z" fill="#4f9a6d" />
-    <path d="M1 28h56M22 28l9-14M34 28l8-11M22 28l9 14M34 28l8 11" fill="none" stroke="#1f5a3c" strokeWidth="2.5" strokeLinecap="round" />
-  </svg>
-);
+/** Hoja en acuarela que hace de flecha: la punta señala al rodillo. */
+export const Hoja = ({ espejo }: { espejo?: boolean }) => <img className={`hoja ${espejo ? 'espejo' : ''}`} src={hoja} alt="" />;

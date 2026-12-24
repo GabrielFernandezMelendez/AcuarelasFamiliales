@@ -12,7 +12,8 @@ const NAV: [string, string, string][] = [
   ['sorteo', 'Sorteo', 'M3 5h18v14H3zM9 5v14M15 5v14M5 12h2M11 12h2M17 12h2'],
   ['perfiles', 'Perfiles', 'M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2 20c.5-3.500 3-5 7-5s6.500 1.500 7 5M16 4.500a4 4 0 0 1 0 7M18.500 15.500c2 .7 3.200 2.200 3.500 4.500']
 ];
-const TITULOS: Record<string, string> = { subir: 'Subir mi dibujo', sorteo: 'Sorteo del mes', perfiles: 'Perfiles', perfil: 'Mi perfil', ajustes: 'Letra y color', persona: 'Sus dibujos' };
+const ENGRANAJE = 'M10.1 5.2L10.4 2.5L13.6 2.5L13.9 5.2L15.5 5.8L17.5 4.2L19.8 6.5L18.2 8.5L18.8 10.1L21.5 10.4L21.5 13.6L18.8 13.9L18.2 15.5L19.8 17.5L17.5 19.8L15.5 18.2L13.9 18.8L13.6 21.5L10.4 21.5L10.1 18.8L8.5 18.2L6.5 19.8L4.2 17.5L5.8 15.5L5.2 13.9L2.5 13.6L2.5 10.4L5.2 10.1L5.8 8.5L4.2 6.5L6.5 4.2L8.5 5.8zM12 8.9a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2z';
+const TITULOS: Record<string, string> = { subir: 'Subir mi dibujo', sorteo: 'Sorteo', perfiles: 'Perfiles', perfil: 'Mi perfil', ajustes: 'Ajustes', persona: 'Sus dibujos' };
 const RUTAS = ['mes', 'subir', 'sorteo', 'perfiles', 'perfil', 'ajustes'];
 
 // La pantalla va en el # de la dirección: así funciona el botón «atrás» del móvil.
@@ -62,7 +63,7 @@ export default function App() {
     <div className="marco">
       {ruta === 'ajustes' ? (
         <>
-          <header><h1>Letra y color</h1><Boton className="en-barra" onClick={() => ir('mes')}>Volver</Boton></header>
+          <header><h1>Ajustes</h1><Boton className="en-barra" onClick={() => ir('mes')}>Volver</Boton></header>
           <main ref={main}><PantallaAjustes a={ajustes} onCambio={setAjustes} /></main>
         </>
       ) : (
@@ -72,7 +73,7 @@ export default function App() {
           <div className="cuerpo">
             <FormPerfil club={club} onGuardar={async (a, f) => { await c.guardarPerfil(a, f); ir('mes'); }} />
             <p>Sin contraseña ni correo. Este móvil te recordará.</p>
-            <Boton tipo="texto" onClick={() => ir('ajustes')}>Cambiar la letra o el color</Boton>
+            <Boton tipo="texto" onClick={() => ir('ajustes')}><Icono d={ENGRANAJE} />Cambiar la letra o el color</Boton>
           </div>
         </main>
       )}
@@ -87,7 +88,7 @@ export default function App() {
         <header>
           <h1>{base === 'mes' ? `Hola, ${yo.apodo}` : base === 'persona' && ruta === `persona-${yo.id}` ? 'Mis dibujos' : TITULOS[base]}</h1>
           {enSeccion
-            ? <Boton className="en-barra" onClick={() => ir('ajustes')}>Aa Letra</Boton>
+            ? <Boton className="en-barra" onClick={() => ir('ajustes')}><Icono d={ENGRANAJE} />Ajustes</Boton>
             : <Boton className="en-barra" onClick={() => (base === 'persona' ? ir('perfiles') : history.length > 1 ? history.back() : ir('mes'))}>Volver</Boton>}
         </header>
         <main ref={main}>

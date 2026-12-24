@@ -2,35 +2,52 @@ import { describe, expect, it } from 'vitest';
 import * as D from './club';
 
 const dibujo = (id: string, personaId: string): D.Dibujo =>
-  ({ id, personaId, mes: '2027-01', pagina: 7, imagen: '', texto: '', reacciones: D.sinReacciones() });
+  ({ id, personaId, mes: '2027-02', pagina: 7, imagen: '', texto: '', reacciones: {} });
+
+describe('sorteo', () => {
+  it('el orden contiene las 20 páginas sin repetir', () =>
+    expect([...D.ORDEN_PAGINAS].sort((a, b) => a - b)).toEqual(Array.from({ length: D.TOTAL_PAGINAS }, (_, i) => i + 1)));
+  it('el de diciembre de 2026 dura hasta el 31 de enero y el 1 de febrero cambia', () => {
+    const p = (f: Date) => D.paginaDe(D.sorteoDeFecha(f));
+    const dic = p(new Date(2026, 11, 24));
+    expect(p(new Date(2027, 0, 1))).toBe(dic);
+    expect(p(new Date(2027, 0, 31, 23, 59, 59))).toBe(dic);
+    expect(p(new Date(2027, 1, 1))).not.toBe(dic);
+    expect(D.nombreMes('2026-12')).toBe('diciembre y enero');
+    expect(D.fechaProximo('2026-12')).toBe('1 de febrero');
+  });
+  it('desde febrero cambia cada mes, también en enero de 2028', () => {
+    expect(D.sorteoDeFecha(new Date(2028, 0, 5))).toBe('2028-01');
+    expect(D.nombreMes('2027-12')).toBe('diciembre');
+    const vistas: number[] = [];
+    for (let m = D.PRIMER_MES; vistas.length < D.TOTAL_PAGINAS; m = D.proximoSorteo(m)) vistas.push(D.paginaDe(m));
+    expect(vistas).toEqual(D.ORDEN_PAGINAS);
+  });
+  it('solo se gira una vez por mes', () => {
+    const c = D.girar(D.clubVacio(), '2026-12');
+    expect(D.girar(c, '2026-12').girados).toEqual(['2026-12']);
+  });
+});
 
 describe('club', () => {
-  it('no repite páginas hasta que salen todas', () => {
-    let c = D.clubVacio();
-    for (let i = 0; i < D.TOTAL_PAGINAS; i++) {
-      const libres = D.paginasLibres(c);
-      expect(libres).toHaveLength(D.TOTAL_PAGINAS - i);
-      c = D.guardarSorteo(c, { mes: D.mesAnterior('2030-01', i), pagina: libres[0], personaId: 'a' });
-    }
-    expect(D.paginasLibres(c)).toHaveLength(D.TOTAL_PAGINAS);
-  });
-  it('solo hay un sorteo por mes', () => {
-    let c = D.guardarSorteo(D.clubVacio(), { mes: '2027-01', pagina: 3, personaId: 'a' });
-    c = D.guardarSorteo(c, { mes: '2027-01', pagina: 9, personaId: 'b' });
-    expect(c.sorteos).toEqual([{ mes: '2027-01', pagina: 3, personaId: 'a' }]);
-  });
-  it('nadie puede quitar el dibujo de otra ni cambiar una foto que no le toca', () => {
-    let c = D.publicarDibujo(D.clubVacio(), dibujo('d', 'a'));
+  it('nadie puede quitar el dibujo de otra', () => {
+    const c = D.publicarDibujo(D.clubVacio(), dibujo('d', 'a'));
     expect(D.quitarDibujo(c, 'd', 'b').dibujos).toHaveLength(1);
     expect(D.quitarDibujo(c, 'd', 'a').dibujos).toHaveLength(0);
-    c = D.guardarSorteo(c, { mes: '2027-01', pagina: 3, personaId: 'a' });
-    expect(D.ponerFotoPagina(c, '2027-01', 'x', 'b').sorteos[0].foto).toBeUndefined();
   });
-  it('la reacción se pone y se quita', () => {
+  it('una reacción por persona, que se cambia o se quita', () => {
     let c = D.publicarDibujo(D.clubVacio(), dibujo('d', 'a'));
-    c = D.reaccionar(c, 'd', 'bravo', 'b');
-    expect(c.dibujos[0].reacciones.bravo).toEqual(['b']);
-    expect(D.reaccionar(c, 'd', 'bravo', 'b').dibujos[0].reacciones.bravo).toEqual([]);
+    c = D.reaccionar(D.reaccionar(c, 'd', '👏', 'b'), 'd', '👏', 'c');
+    expect(D.recuento(c.dibujos[0])).toEqual([['👏', 2]]);
+    c = D.reaccionar(c, 'd', '🌸', 'b');
+    expect(c.dibujos[0].reacciones).toEqual({ b: '🌸', c: '👏' });
+    expect(D.reaccionar(c, 'd', '🌸', 'b').dibujos[0].reacciones).toEqual({ c: '👏' });
+  });
+  it('reconoce emojis enteros y rechaza letras y números', () => {
+    expect(D.primerEmoji('hola 👍🏽')).toBe('👍🏽');
+    expect(D.primerEmoji('👩‍👧')).toBe('👩‍👧');
+    expect(D.primerEmoji('🇪🇸')).toBe('🇪🇸');
+    expect(D.primerEmoji('abc 7')).toBeNull();
   });
   it('valida el apodo sin distinguir mayúsculas', () => {
     const c = D.guardarPersona(D.clubVacio(), { id: 'a', apodo: 'Lola' });
@@ -38,13 +55,11 @@ describe('club', () => {
     expect(D.errorApodo(c, 'lola', 'a')).toBeNull();
     expect(D.errorApodo(c, '  ')).toMatch(/Escribe/);
   });
-  it('calcula meses anteriores cruzando el año', () => expect(D.mesAnterior('2027-01', 2)).toBe('2026-11'));
   it('al quitar los ejemplos quedan solo los datos reales', () => {
-    let c: D.Club = { personas: [{ id: 'e', apodo: 'E', ejemplo: true }, { id: 'a', apodo: 'A' }], dibujos: [{ ...dibujo('x', 'e'), ejemplo: true }, dibujo('d', 'a')], sorteos: [{ mes: '2026-12', pagina: 1, personaId: 'e' }] };
-    c = D.quitarEjemplos(D.reaccionar(c, 'd', 'bravo', 'e'));
+    let c: D.Club = { ...D.clubVacio(), personas: [{ id: 'e', apodo: 'E', ejemplo: true }, { id: 'a', apodo: 'A' }], dibujos: [{ ...dibujo('x', 'e'), ejemplo: true }, dibujo('d', 'a')] };
+    c = D.quitarEjemplos(D.reaccionar(c, 'd', '👏', 'e'));
     expect(c.personas.map((p) => p.id)).toEqual(['a']);
     expect(c.dibujos.map((d) => d.id)).toEqual(['d']);
-    expect(c.dibujos[0].reacciones.bravo).toEqual([]);
-    expect(c.sorteos).toEqual([]);
+    expect(c.dibujos[0].reacciones).toEqual({});
   });
 });

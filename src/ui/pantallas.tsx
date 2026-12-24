@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { dibujosDe, errorApodo, hayEjemplos, MAX_APODO, nombreMes, personaDe, sorteoDe, type Club, type Persona } from '../dominio/club';
+import { dibujosDe, errorApodo, fechaProximo, hayEjemplos, MAX_APODO, nombreMes, paginaDe, personaDe, type Club, type Persona } from '../dominio/club';
 import type { Ajustes, Tema } from '../aplicacion/puertos';
 import { useClub } from '../aplicacion/useClub';
-import { fotoPagina, tieneFotoReal } from '../infraestructura/paginasLibro';
+import { fotoPagina } from '../infraestructura/paginasLibro';
 import { prepararCara, prepararFoto } from '../infraestructura/imagenes';
 import { Boton, BotonConfirmar, Cara, ElegirFoto } from './atomos';
 import { mayus, TarjetaDibujo } from './moleculas';
@@ -40,23 +40,23 @@ export function FormPerfil({ club, yo, onGuardar }: { club: Club; yo?: Persona; 
 
 export function EsteMes({ ir }: { ir: Ir }) {
   const { club, mes } = useClub();
-  const s = sorteoDe(club, mes);
+  const pagina = paginaDe(mes);
   const meses = [...new Set(club.dibujos.map((d) => d.mes))].sort().reverse();
   return (
     <>
-      {s ? (
+      {club.girados.includes(mes) ? (
         <section className="tarjeta">
-          <img className="lamina" src={s.foto ?? fotoPagina(s.pagina)} alt={`Página ${s.pagina} del libro, sin pintar`} />
+          <img className="lamina" src={fotoPagina(pagina)} alt={`Página ${pagina} del libro, sin pintar`} />
           <div className="pie">
-            <h2 className="titulo1">{mayus(nombreMes(mes))}: página {s.pagina}</h2>
-            <p>Abre tu libro y cuenta hasta la hoja {s.pagina}.</p>
+            <h2 className="titulo1">{mayus(nombreMes(mes))}: página {pagina}</h2>
+            <p>Abre tu libro y cuenta hasta la hoja {pagina}. Hay tiempo hasta el {fechaProximo(mes)}.</p>
             <Boton tipo="principal" className="grande" onClick={() => ir('subir')}>Subir mi dibujo</Boton>
           </div>
         </section>
       ) : (
-        <section className="tarjeta pie aviso-sorteo">
-          <h2 className="titulo1">Falta sortear {nombreMes(mes)}</h2>
-          <p>Gira la ruleta para saber qué página pintamos.</p>
+        <section className="tarjeta pie">
+          <h2 className="titulo1">¿Qué pintamos en {nombreMes(mes)}?</h2>
+          <p>Gira la ruleta para descubrir la página. A todas os sale la misma.</p>
           <Boton tipo="principal" className="grande" onClick={() => ir('sorteo')}>Ir al sorteo</Boton>
         </section>
       )}
@@ -71,54 +71,33 @@ export function EsteMes({ ir }: { ir: Ir }) {
 }
 
 export function PantallaSorteo({ ir, quieto }: { ir: Ir; quieto: boolean }) {
-  const { club, mes, yo, repetirSorteo, ponerFotoPagina } = useClub();
-  const s = sorteoDe(club, mes);
-  const [lista, setLista] = useState(false);
-  const [anterior, setAnterior] = useState(!!s);
-  if (!s) {
-    if (anterior) setAnterior(false);
-    return (
-      <>
-        <h2 className="oculto">¿Qué pintamos en {nombreMes(mes)}?</h2>
-        <Tragaperras quieto={quieto} />
-        <p>Las páginas que ya han salido no se repiten.</p>
-      </>
-    );
-  }
-  const quien = personaDe(club, s.personaId), meToca = s.personaId === yo.id;
-  const falta = !s.foto && !tieneFotoReal(s.pagina);
+  const { club, mes } = useClub();
+  if (!club.girados.includes(mes)) return (
+    <>
+      <h2 className="oculto">¿Qué pintamos en {nombreMes(mes)}?</h2>
+      <Tragaperras quieto={quieto} />
+      <p>Se gira una vez y a todas os sale la misma página.</p>
+    </>
+  );
+  const pagina = paginaDe(mes);
   return (
     <>
       <section className="resultado" role="status">
-        <h2 className="titulo1">En {nombreMes(mes)} pintamos la página {s.pagina}</h2>
-        <img src={s.foto ?? fotoPagina(s.pagina)} alt={`Página ${s.pagina} del libro, sin pintar`} />
-        <div className="toca">
-          {quien && <Cara p={quien} t={72} />}
-          <div><div>{meToca ? 'Te toca a ti' : 'Le toca a'}</div><strong>{quien?.apodo ?? 'Alguien'}</strong></div>
-        </div>
+        <h2 className="titulo1">En {nombreMes(mes)} pintamos la página {pagina}</h2>
+        <img src={fotoPagina(pagina)} alt={`Página ${pagina} del libro, sin pintar`} />
+        <p>Próximo sorteo: <strong>{fechaProximo(mes)}</strong></p>
       </section>
-      {meToca && falta && (
-        <section className="columna">
-          <p>Haz una foto a la hoja {s.pagina} de tu libro, sin pintar, para que todas encuentren la misma.</p>
-          <ElegirFoto camara texto="Hacer la foto de la página" preparar={prepararFoto} onFoto={(f) => { ponerFotoPagina(f); setLista(true); }} />
-          <ElegirFoto texto="Buscar entre mis fotos" preparar={prepararFoto} onFoto={(f) => { ponerFotoPagina(f); setLista(true); }} />
-        </section>
-      )}
-      {lista && !falta && <p role="status" className="bien">La foto de la página ya está puesta.</p>}
-      {!meToca && falta && <p>{quien?.apodo} pondrá aquí la foto de la hoja {s.pagina} sin pintar.</p>}
       <Boton tipo="principal" className="grande" onClick={() => ir('mes')}>Ir a este mes</Boton>
-      {hayEjemplos(club) && <Boton onClick={() => repetirSorteo()}>Repetir el sorteo (solo en pruebas)</Boton>}
     </>
   );
 }
 
 export function Subir({ ir, avisar }: { ir: Ir; avisar: (t: string) => void }) {
   const { club, mes, publicar } = useClub();
-  const s = sorteoDe(club, mes);
   const [foto, setFoto] = useState(''), [texto, setTexto] = useState(''), [falta, setFalta] = useState(false), [enviando, setEnviando] = useState(false);
-  if (!s) return (
+  if (!club.girados.includes(mes)) return (
     <>
-      <p>Antes de subir tu dibujo hay que sortear la página de {nombreMes(mes)}.</p>
+      <p>Antes de subir tu dibujo, gira la ruleta para saber qué página toca.</p>
       <Boton tipo="principal" className="grande" onClick={() => ir('sorteo')}>Ir al sorteo</Boton>
     </>
   );
@@ -136,7 +115,7 @@ export function Subir({ ir, avisar }: { ir: Ir; avisar: (t: string) => void }) {
         if (!foto) { setFalta(true); return; }
         if (enviando) return;
         setEnviando(true);
-        await publicar(s, foto, texto);
+        await publicar(foto, texto);
         avisar('Tu dibujo ya está publicado.');
         ir('mes');
       }}>Publicar</Boton>
