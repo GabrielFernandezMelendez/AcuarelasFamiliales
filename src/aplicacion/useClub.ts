@@ -5,7 +5,7 @@ import type { AlmacenClub, AlmacenPerfil } from './puertos';
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 /** Casos de uso del club: aplica las reglas del dominio y guarda el resultado. */
-export function useCrearClub(almacen: AlmacenClub, perfil: AlmacenPerfil, ejemplos: (mes: string) => D.Club) {
+export function useCrearClub(almacen: AlmacenClub, perfil: AlmacenPerfil) {
   const [club, setClub] = useState<D.Club | null>(null);
   const [miId, setMiId] = useState(perfil.miId());
   const [errorGuardado, setErrorGuardado] = useState(false);
@@ -13,7 +13,7 @@ export function useCrearClub(almacen: AlmacenClub, perfil: AlmacenPerfil, ejempl
   const mes = D.sorteoDeFecha(new Date());
 
   useEffect(() => {
-    almacen.leer().catch(() => null).then((c) => { actual.current = c ?? ejemplos(mes); setClub(actual.current); });
+    almacen.leer().catch(() => null).then((c) => { actual.current = c ?? D.clubVacio(); setClub(actual.current); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cambiar = useCallback(async (f: (c: D.Club) => D.Club) => {
@@ -44,7 +44,7 @@ export function useCrearClub(almacen: AlmacenClub, perfil: AlmacenPerfil, ejempl
     empezarDeCero: async () => {
       await almacen.borrar().catch(() => undefined);
       perfil.ponerMiId(null); setMiId(null);
-      actual.current = ejemplos(mes); setClub(actual.current);
+      actual.current = D.clubVacio(); setClub(actual.current);
     }
   };
 }
