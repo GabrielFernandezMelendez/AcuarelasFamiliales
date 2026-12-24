@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { dibujosDe, errorApodo, hayEjemplos, MAX_APODO, paginaDe, personaDe, type Club, type Persona } from '../dominio/club';
 import type { Ajustes, Idioma, Tema } from '../aplicacion/puertos';
 import { useClub } from '../aplicacion/useClub';
-import { fotoPagina, tieneFotoReal } from '../infraestructura/paginasLibro';
+import { fotoPagina } from '../infraestructura/paginasLibro';
 import { prepararCara, prepararFoto } from '../infraestructura/imagenes';
 import { Boton, BotonConfirmar, Cara, ElegirFoto } from './atomos';
 import { fechaProximo, mayus, nombreMes, t, type Texto } from './idioma';
@@ -51,7 +51,6 @@ export function EsteMes({ ir, verTutorial }: { ir: Ir; verTutorial: () => void }
           <div className="pie">
             <h2 className="titulo1">{t('{mes}: mandala {n}', { mes: mayus(nombreMes(mes)), n: pagina })}</h2>
             <p>{t('Abre tu libro y cuenta hasta el mandala {n}. Hay tiempo hasta el {fecha}.', { n: pagina, fecha: fechaProximo(mes) })}</p>
-            {!tieneFotoReal(pagina) && <p className="muestra">{t('La imagen es una muestra: el de tu libro será distinto.')}</p>}
             <Boton tipo="principal" className="grande" onClick={() => ir('subir')}>{t('Subir mi dibujo')}</Boton>
           </div>
         </section>
@@ -88,7 +87,6 @@ export function PantallaSorteo({ ir, quieto }: { ir: Ir; quieto: boolean }) {
       <section className="resultado" role="status">
         <h2 className="titulo1">{t('En {mes} pintamos el mandala {n}', { mes: nombreMes(mes), n: pagina })}</h2>
         <img src={fotoPagina(pagina)} alt={t('Mandala {n} del libro, sin pintar', { n: pagina })} />
-        {!tieneFotoReal(pagina) && <p className="muestra">{t('La imagen es una muestra: el de tu libro será distinto.')}</p>}
         <p>{t('Próximo sorteo:')} <strong>{fechaProximo(mes)}</strong></p>
       </section>
       <Boton tipo="principal" className="grande" onClick={() => ir('mes')}>{t('Ir a este mes')}</Boton>

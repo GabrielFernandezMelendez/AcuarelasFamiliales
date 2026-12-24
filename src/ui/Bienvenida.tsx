@@ -3,7 +3,7 @@ import caja from '../assets/regalo/caja.webp';
 import tapa from '../assets/regalo/tapa.webp';
 import ramo from '../assets/regalo/ramo.webp';
 import abeto from '../assets/regalo/abeto.webp';
-import lineas from '../assets/paginas-ejemplo/01.jpg';
+import lineas from '../assets/ejemplos/mandala-a-lineas.jpg';
 import mandalaA from '../assets/ejemplos/mandala-a.jpg';
 import mandalaB from '../assets/ejemplos/mandala-b.jpg';
 import musica from '../assets/regalo/noche-de-paz.mp3';
@@ -21,7 +21,7 @@ const PASOS: { titulo: Texto; texto: Texto | '' }[] = [
 /** Carta de la última pantalla. */
 const CARTA: Texto[] = [
   'Este año he querido regalaros algo que no se gasta: un ratito juntos cada mes.',
-  'Da igual si la flor sale torcida o si el agua se escapa del dibujo. Lo bonito será ver lo que pinta cada uno y sentir que estamos cerca.',
+  'Da igual si te sales de la línea o si el agua se escapa del dibujo. Lo bonito será ver lo que pinta cada uno y sentir que estamos cerca.',
   'Feliz Navidad, y que el año nuevo venga lleno de color.'
 ];
 const FIRMA = 'Gabriel';
@@ -113,7 +113,7 @@ export function Bienvenida({ quieto, idioma, onIdioma, onFin }: { quieto: boolea
             <div className="compartir">
               <div className="papel"><img src={mandalaB} alt="" /></div>
               <span className="globo">{t('¡Qué bonito!')}</span>
-              <span className="salta e1">❤️</span><span className="salta e2">👏</span><span className="salta e3">🌸</span>
+              <span className="salta e1">❤️</span><span className="salta e2">👏</span><span className="salta e3">🌈</span>
             </div>
           )}
         </div>

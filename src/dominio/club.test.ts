@@ -5,7 +5,7 @@ const dibujo = (id: string, personaId: string): D.Dibujo =>
   ({ id, personaId, mes: '2027-02', pagina: 7, imagen: '', texto: '', reacciones: {} });
 
 describe('sorteo', () => {
-  it('el orden contiene las 20 páginas sin repetir', () =>
+  it('el orden contiene las 28 páginas sin repetir', () =>
     expect([...D.ORDEN_PAGINAS].sort((a, b) => a - b)).toEqual(Array.from({ length: D.TOTAL_PAGINAS }, (_, i) => i + 1)));
   it('el de diciembre de 2026 dura hasta el 31 de enero y el 1 de febrero cambia', () => {
     const p = (f: Date) => D.paginaDe(D.sorteoDeFecha(f));
@@ -22,6 +22,10 @@ describe('sorteo', () => {
     const vistas: number[] = [];
     for (let m = D.PRIMER_MES; vistas.length < D.TOTAL_PAGINAS; m = D.proximoSorteo(m)) vistas.push(D.paginaDe(m));
     expect(vistas).toEqual(D.ORDEN_PAGINAS);
+  });
+  it('ampliar el libro no cambió el orden que ya estaba publicado', () => {
+    expect(D.ORDEN_PAGINAS.slice(0, 20)).toEqual([7, 18, 4, 8, 3, 9, 13, 1, 6, 17, 15, 14, 10, 20, 12, 19, 16, 5, 11, 2]);
+    expect(D.paginaDe('2026-12')).toBe(7);
   });
   it('solo se gira una vez por mes', () => {
     const c = D.girar(D.clubVacio(), '2026-12');

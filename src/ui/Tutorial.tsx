@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import ruleta from '../assets/paginas-ejemplo/04.jpg';
-import lineas from '../assets/paginas-ejemplo/01.jpg';
-import azafran from '../assets/ejemplos/azafran.jpg';
+import ruleta from '../assets/paginas/04.webp';
+import lineas from '../assets/paginas/03.webp';
 import mandalaA from '../assets/ejemplos/mandala-a.jpg';
-import anemona from '../assets/ejemplos/anemona-azul.jpg';
+import mandalaB from '../assets/ejemplos/mandala-b.jpg';
 import { Boton, Cara, Hoja, Icono } from './atomos';
 import { t, type Texto } from './idioma';
 
@@ -21,7 +20,7 @@ const PASOS: { titulo: Texto; texto: Texto; escena: () => ReactNode }[] = [
   },
   {
     titulo: 'Pon un emoji', texto: 'Debajo de cada dibujo, pulsa «Reaccionar» y elige un emoji. Si quieres quitarlo, vuelve a tocarlo.',
-    escena: () => <div className="t-emojis">{['❤️', '😍', '👏', '🌸', '🎨', '🥰'].map((e, i) => <span key={e} style={{ animationDelay: `${0.3 + i * 0.16}s` }}>{e}</span>)}</div>
+    escena: () => <div className="t-emojis">{['❤️', '😍', '👏', '🌈', '🎨', '🥰'].map((e, i) => <span key={e} style={{ animationDelay: `${0.3 + i * 0.16}s` }}>{e}</span>)}</div>
   },
   {
     titulo: 'Escribe un comentario', texto: 'También debajo del dibujo. Escribe lo que quieras y pulsa «Enviar comentario». Puedes quitar los tuyos.',
@@ -29,7 +28,7 @@ const PASOS: { titulo: Texto; texto: Texto; escena: () => ReactNode }[] = [
   },
   {
     titulo: 'Mira los perfiles', texto: 'En «Perfiles», toca un nombre para ver solo sus dibujos. En el tuyo puedes cambiar tu foto y tu apodo.',
-    escena: () => <div className="t-perfiles">{([['Tú', azafran], ['Familia', anemona]] as [Texto, string][]).map(([n, f]) => <div key={n}><Cara p={{ apodo: n, foto: f }} t={104} /><strong>{t(n)}</strong></div>)}</div>
+    escena: () => <div className="t-perfiles">{([['Tú', mandalaA], ['Familia', mandalaB]] as [Texto, string][]).map(([n, f]) => <div key={n}><Cara p={{ apodo: n, foto: f }} t={104} /><strong>{t(n)}</strong></div>)}</div>
   },
   {
     titulo: 'Ponla a tu gusto', texto: 'En «Ajustes» puedes agrandar la letra, poner la pantalla oscura, cambiar el idioma y volver a ver este tutorial.',

@@ -5,7 +5,7 @@ import { BotonConfirmar, Cara, Icono } from './atomos';
 import { mayus, nombreMes, t, type Texto } from './idioma';
 
 const EMOJIS: [string, Texto][] = [
-  ['❤️', 'Corazón'], ['😍', 'Enamorada'], ['👏', 'Aplauso'], ['🌸', 'Flor'], ['🎨', 'Paleta de pintura'], ['😂', 'Risa'],
+  ['❤️', 'Corazón'], ['😍', 'Enamorada'], ['👏', 'Aplauso'], ['🌈', 'Arcoíris'], ['🎨', 'Paleta de pintura'], ['😂', 'Risa'],
   ['😮', 'Sorpresa'], ['🥰', 'Cariño'], ['💪', 'Fuerza'], ['👍', 'Me gusta'], ['🌟', 'Estrella'], ['😘', 'Beso']
 ];
 const CARITA = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 14.5c1.8 2.2 5.2 2.2 7 0M9 9.5v.5M15 9.5v.5';

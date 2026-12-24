@@ -1,6 +1,6 @@
 // Modelo y reglas del club. Sin React ni navegador: solo listas y funciones puras.
 
-export const TOTAL_PAGINAS = 20;
+export const TOTAL_PAGINAS = 28;
 export const MAX_APODO = 14;
 
 export interface Persona { id: string; apodo: string; foto?: string; ejemplo?: boolean }
@@ -20,7 +20,7 @@ export const clubVacio = (): Club => ({ personas: [], dibujos: [], girados: [] }
  * a todas les toca la misma sin necesidad de servidor. No cambiarlo con el club en marcha:
  * quien ya haya girado vería otra página.
  */
-export const ORDEN_PAGINAS = [7, 18, 4, 8, 3, 9, 13, 1, 6, 17, 15, 14, 10, 20, 12, 19, 16, 5, 11, 2];
+export const ORDEN_PAGINAS = [7, 18, 4, 8, 3, 9, 13, 1, 6, 17, 15, 14, 10, 20, 12, 19, 16, 5, 11, 2, 25, 22, 28, 23, 26, 21, 27, 24];
 export const PRIMER_MES = '2026-12';
 /** Meses que siguen con el dibujo de otro. Excepción: el de diciembre de 2026 dura hasta el 1 de febrero. */
 const SIGUE_CON: Record<string, string> = { '2027-01': '2026-12' };
