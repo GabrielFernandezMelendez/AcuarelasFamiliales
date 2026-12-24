@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Club de acuarelas</title>
+  <meta name="description" content="Un dibujo al mes, pintado en familia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#432e86">
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Acuarelas">
+  <script>
+    // Tema y letra antes de pintar nada, para que no haya un destello blanco
+    try {
+      var a = JSON.parse(localStorage.getItem('acuarelas.ajustes') || '{}'), r = document.documentElement;
+      r.dataset.tema = a.tema && a.tema !== 'auto' ? a.tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      r.dataset.letra = a.letra || 0;
+      r.dataset.contraste = a.contraste ? 'si' : 'no';
+    } catch (e) {}
+    // El aviso de «se puede instalar» puede llegar antes que la web: se guarda para el botón
+    addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); window.avisoInstalar = e; dispatchEvent(new Event('avisoinstalar'));
+    });
+  </script>
+  <script type="module" crossorigin src="./assets/index-9mbN4RM_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-5ksMpsVw.css">
+</head>
+<body>
+  <div id="raiz"></div>
+</body>
+</html>
