@@ -13,5 +13,6 @@ export interface AlmacenClub { leer(): Promise<Club | null>; guardar(c: Club): P
 /** Quién soy en este navegador y cómo quiero ver la web. */
 export interface AlmacenPerfil {
   miId(): string | null; ponerMiId(id: string | null): void;
+  regaloAbierto(): boolean; ponerRegaloAbierto(v: boolean): void;
   ajustes(): Ajustes; ponerAjustes(a: Ajustes): void;
 }

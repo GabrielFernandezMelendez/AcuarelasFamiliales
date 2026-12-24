@@ -56,7 +56,7 @@ export function EsteMes({ ir }: { ir: Ir }) {
       ) : (
         <section className="tarjeta pie">
           <h2 className="titulo1">¿Qué pintamos en {nombreMes(mes)}?</h2>
-          <p>Gira la ruleta para descubrir la página. A todas os sale la misma.</p>
+          <p>Gira la ruleta para descubrir la página. A toda la familia le sale la misma.</p>
           <Boton tipo="principal" className="grande" onClick={() => ir('sorteo')}>Ir al sorteo</Boton>
         </section>
       )}
@@ -76,7 +76,7 @@ export function PantallaSorteo({ ir, quieto }: { ir: Ir; quieto: boolean }) {
     <>
       <h2 className="oculto">¿Qué pintamos en {nombreMes(mes)}?</h2>
       <Tragaperras quieto={quieto} />
-      <p>Se gira una vez y a todas os sale la misma página.</p>
+      <p>Se gira una vez y a toda la familia le sale la misma página.</p>
     </>
   );
   const pagina = paginaDe(mes);
@@ -182,14 +182,15 @@ export function PantallaAjustes({ a, onCambio }: { a: Ajustes; onCambio: (a: Aju
 }
 
 /** Herramientas para las pruebas y para borrar los datos de este navegador. */
-export function DatosNavegador({ avisar }: { avisar: (t: string) => void }) {
+export function DatosNavegador({ avisar, verRegalo }: { avisar: (t: string) => void; verRegalo: () => void }) {
   const { club, quitarEjemplos, empezarDeCero } = useClub();
   return (
     <section className="columna">
+      <Boton onClick={verRegalo}>Volver a abrir el regalo</Boton>
       <h2 className="titulo2">Datos de este móvil</h2>
       <p>Tu perfil y los dibujos se guardan solo en este navegador.</p>
       {hayEjemplos(club) && <BotonConfirmar texto="Quitar las personas de ejemplo" pregunta="¿Quitar a las personas de ejemplo y sus dibujos?" si="Sí, quitarlas" onSi={() => { quitarEjemplos(); avisar('Ejemplos quitados.'); }} />}
-      <BotonConfirmar texto="Borrar todo y empezar de cero" pregunta="Se borrarán tu perfil y todos los dibujos de este móvil. ¿Seguro?" si="Sí, borrar todo" onSi={async () => { await empezarDeCero(); location.hash = 'mes'; }} />
+      <BotonConfirmar texto="Borrar todo y empezar de cero" pregunta="Se borrarán tu perfil y todos los dibujos de este móvil. ¿Seguro?" si="Sí, borrar todo" onSi={async () => { await empezarDeCero(); location.hash = 'mes'; verRegalo(); }} />
     </section>
   );
 }

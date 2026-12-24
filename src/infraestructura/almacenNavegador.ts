@@ -51,6 +51,8 @@ const poner = (k: string, v: string | null) => {
 export const almacenPerfil: AlmacenPerfil = {
   miId: () => leer('acuarelas.yo'),
   ponerMiId: (id) => poner('acuarelas.yo', id),
+  regaloAbierto: () => leer('acuarelas.regalo') === 'abierto',
+  ponerRegaloAbierto: (v) => poner('acuarelas.regalo', v ? 'abierto' : null),
   ajustes: () => { try { return { ...ajustesIniciales, ...JSON.parse(leer('acuarelas.ajustes') ?? '{}') }; } catch { return ajustesIniciales; } },
   ponerAjustes: (a) => poner('acuarelas.ajustes', JSON.stringify(a))
 };
