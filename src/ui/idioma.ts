@@ -65,7 +65,7 @@ const EN = {
   'Instalar en el móvil': 'Install on your phone',
   '¡Lista! Busca «Acuarelas» entre tus aplicaciones y ábrela desde ahí.': 'All set! Look for “Acuarelas” among your apps and open it from there.',
   'En iPhone, abre esta web en Safari, pulsa el botón de compartir y elige «Añadir a pantalla de inicio».': 'On iPhone, open this site in Safari, tap the share button and choose “Add to Home Screen”.',
-  'Tu navegador no ofrece instalarla ahora. Mira si «Acuarelas» ya está entre tus aplicaciones. Si no, abre el menú ⋮ de Chrome y busca «Instalar» o «Añadir a pantalla de inicio».': 'Your browser is not offering to install it right now. Check whether “Acuarelas” is already among your apps. If not, open the ⋮ menu in Chrome and look for “Install” or “Add to Home screen”.'
+  'Tu navegador no ofrece instalarla ahora. Mira si «Acuarelas» ya está entre tus aplicaciones. Si no, abre el menú ⋮ del navegador y busca «Instalar» o «Añadir a pantalla de inicio».': 'Your browser is not offering to install it right now. Check whether “Acuarelas” is already among your apps. If not, open your browser’s ⋮ menu and look for “Install” or “Add to Home screen”.'
 } as const;
 export type Texto = keyof typeof EN;
 

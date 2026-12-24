@@ -17,7 +17,7 @@ export function Instalar() {
         <p className="instalar-aviso" role="status">
           {t(esApple()
             ? 'En iPhone, abre esta web en Safari, pulsa el botón de compartir y elige «Añadir a pantalla de inicio».'
-            : 'Tu navegador no ofrece instalarla ahora. Mira si «Acuarelas» ya está entre tus aplicaciones. Si no, abre el menú ⋮ de Chrome y busca «Instalar» o «Añadir a pantalla de inicio».')}
+            : 'Tu navegador no ofrece instalarla ahora. Mira si «Acuarelas» ya está entre tus aplicaciones. Si no, abre el menú ⋮ del navegador y busca «Instalar» o «Añadir a pantalla de inicio».')}
         </p>
       )}
       <Boton className="instalar" onClick={async () => setPasos(!(await instalar()))}><Icono d={MOVIL} />{t('Instalar en el móvil')}</Boton>
