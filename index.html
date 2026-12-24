@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Club de acuarelas</title>
+  <meta name="description" content="Un dibujo al mes, pintado en familia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#432e86">
+  <link rel="icon" href="./icono.svg" type="image/svg+xml">
+  <script>
+    // Tema y letra antes de pintar nada, para que no haya un destello blanco
+    try {
+      var a = JSON.parse(localStorage.getItem('acuarelas.ajustes') || '{}'), r = document.documentElement;
+      r.dataset.tema = a.tema && a.tema !== 'auto' ? a.tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      r.dataset.letra = a.letra || 0;
+      r.dataset.contraste = a.contraste ? 'si' : 'no';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="raiz"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
