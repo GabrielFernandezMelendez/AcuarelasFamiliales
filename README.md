@@ -36,7 +36,7 @@ adaptador de `AlmacenClub` (`src/aplicacion/puertos.ts`); el resto de la web no 
 
 - `src/dominio`: modelo y reglas, sin dependencias
 - `src/aplicacion`: casos de uso y puertos
-- `src/infraestructura`: navegador, imágenes, fotos del libro y datos de ejemplo
+- `src/infraestructura`: navegador, imágenes y fotos del libro
 - `src/ui`: átomos, moléculas, tragaperras y pantallas
 
 ## Publicación

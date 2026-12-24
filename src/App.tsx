@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ContextoClub, useCrearClub } from './aplicacion/useClub';
 import type { Ajustes } from './aplicacion/puertos';
 import { almacenClub, almacenPerfil } from './infraestructura/almacenNavegador';
-import { ejemplos } from './infraestructura/ejemplos';
 import { Boton, Icono } from './ui/atomos';
 import { Bienvenida } from './ui/Bienvenida';
 import { DatosNavegador, EsteMes, FormPerfil, PantallaAjustes, PantallaPersona, PantallaSorteo, Perfiles, Subir } from './ui/pantallas';
@@ -24,7 +23,7 @@ const rutaActual = () => {
 };
 
 export default function App() {
-  const c = useCrearClub(almacenClub, almacenPerfil, ejemplos);
+  const c = useCrearClub(almacenClub, almacenPerfil);
   const [ruta, setRuta] = useState(rutaActual);
   const [aviso, setAviso] = useState('');
   const [ajustes, setAjustes] = useState<Ajustes>(almacenPerfil.ajustes);
