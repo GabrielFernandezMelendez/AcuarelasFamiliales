@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { nombreMes, personaDe, primerEmoji, recuento, type Dibujo } from '../dominio/club';
+import { personaDe, primerEmoji, recuento, type Dibujo } from '../dominio/club';
 import { useClub } from '../aplicacion/useClub';
 import { BotonConfirmar, Cara, Icono } from './atomos';
+import { mayus, nombreMes, t, type Texto } from './idioma';
 
-export const mayus = (t: string) => t.charAt(0).toLocaleUpperCase('es') + t.slice(1);
-
-const EMOJIS: [string, string][] = [
+const EMOJIS: [string, Texto][] = [
   ['❤️', 'Corazón'], ['😍', 'Enamorada'], ['👏', 'Aplauso'], ['🌸', 'Flor'], ['🎨', 'Paleta de pintura'], ['😂', 'Risa'],
   ['😮', 'Sorpresa'], ['🥰', 'Cariño'], ['💪', 'Fuerza'], ['👍', 'Me gusta'], ['🌟', 'Estrella'], ['😘', 'Beso']
 ];
@@ -17,26 +16,25 @@ function Reacciones({ d }: { d: Dibujo }) {
   const [abierto, setAbierto] = useState(false), [error, setError] = useState(false);
   const mio = d.reacciones[yo.id];
   const elegir = (e: string) => { reaccionar(d.id, e); setAbierto(false); setError(false); };
-  const personas = (n: number) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
   return (
     <>
       <div className="fila">
         {recuento(d).map(([e, n]) => (
-          <button key={e} type="button" className="reaccion" aria-pressed={mio === e} aria-label={`${e}, ${personas(n)}`} onClick={() => elegir(e)}><span className="emoji">{e}</span>{n}</button>
+          <button key={e} type="button" className="reaccion" aria-pressed={mio === e} aria-label={t(n === 1 ? '{e}, {n} persona' : '{e}, {n} personas', { e, n })} onClick={() => elegir(e)}><span className="emoji">{e}</span>{n}</button>
         ))}
-        <button type="button" className="reaccion" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}><Icono d={CARITA} />{mio ? 'Cambiar' : 'Reaccionar'}</button>
+        <button type="button" className="reaccion" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}><Icono d={CARITA} />{t(mio ? 'Cambiar' : 'Reaccionar')}</button>
       </div>
       {abierto && (
-        <div className="emojis" role="group" aria-label="Elige un emoji">
+        <div className="emojis" role="group" aria-label={t('Elige un emoji')}>
           <div className="rejilla">
-            {EMOJIS.map(([e, nombre]) => <button key={e} type="button" className="emoji" aria-label={nombre} aria-pressed={mio === e} onClick={() => elegir(e)}>{e}</button>)}
+            {EMOJIS.map(([e, nombre]) => <button key={e} type="button" className="emoji" aria-label={t(nombre)} aria-pressed={mio === e} onClick={() => elegir(e)}>{e}</button>)}
           </div>
-          <label htmlFor={`emoji-${d.id}`}>O pon otro con tu teclado</label>
+          <label htmlFor={`emoji-${d.id}`}>{t('O pon otro con tu teclado')}</label>
           <input id={`emoji-${d.id}`} className="campo" type="text" autoComplete="off" value="" onChange={(ev) => {
             const e = primerEmoji(ev.target.value);
             if (e) elegir(e); else setError(true);
           }} />
-          {error && <p role="alert" className="error">Eso no es un emoji. Búscalo con la tecla de la carita.</p>}
+          {error && <p role="alert" className="error">{t('Eso no es un emoji. Búscalo con la tecla de la carita.')}</p>}
         </div>
       )}
     </>
@@ -49,7 +47,7 @@ function Comentarios({ d }: { d: Dibujo }) {
   const [texto, setTexto] = useState('');
   const lista = d.comentarios ?? [];
   return (
-    <section className="columna comentarios" aria-label="Comentarios">
+    <section className="columna comentarios" aria-label={t('Comentarios')}>
       {lista.map((m) => {
         const p = personaDe(club, m.personaId);
         return p && (
@@ -58,15 +56,15 @@ function Comentarios({ d }: { d: Dibujo }) {
             <div>
               <strong>{p.apodo}</strong>
               <p>{m.texto}</p>
-              {m.personaId === yo.id && <BotonConfirmar tipo="texto" texto="Quitar" pregunta="¿Quitar este comentario?" si="Sí, quitarlo" onSi={() => quitarComentario(d.id, m.id)} />}
+              {m.personaId === yo.id && <BotonConfirmar tipo="texto" texto={t('Quitar')} pregunta={t('¿Quitar este comentario?')} si={t('Sí, quitarlo')} onSi={() => quitarComentario(d.id, m.id)} />}
             </div>
           </div>
         );
       })}
       <form className="columna" onSubmit={(e) => { e.preventDefault(); if (texto.trim()) { comentar(d.id, texto); setTexto(''); } }}>
-        <label htmlFor={`comentar-${d.id}`}>Escribe un comentario</label>
+        <label htmlFor={`comentar-${d.id}`}>{t('Escribe un comentario')}</label>
         <textarea id={`comentar-${d.id}`} className="campo" rows={1} maxLength={300} value={texto} onChange={(e) => setTexto(e.target.value)} />
-        {texto.trim() && <button type="submit" className="boton principal">Enviar comentario</button>}
+        {texto.trim() && <button type="submit" className="boton principal">{t('Enviar comentario')}</button>}
       </form>
     </section>
   );
@@ -79,14 +77,14 @@ export function TarjetaDibujo({ d, conMes }: { d: Dibujo; conMes?: boolean }) {
   return (
     <article className="tarjeta">
       <h3 className="autora">
-        {conMes ? `${mayus(nombreMes(d.mes))}, página ${d.pagina}` : <><Cara p={p} t={48} />{p.apodo}</>}
+        {conMes ? t('{mes}, página {n}', { mes: mayus(nombreMes(d.mes)), n: d.pagina }) : <><Cara p={p} t={48} />{p.apodo}</>}
       </h3>
-      <img className="dibujo" src={d.imagen} alt={`Dibujo de ${p.apodo}, página ${d.pagina}`} loading="lazy" />
+      <img className="dibujo" src={d.imagen} alt={t('Dibujo de {quien}, página {n}', { quien: p.apodo, n: d.pagina })} loading="lazy" />
       <div className="pie">
         {d.texto && <p className="comentario">{d.texto}</p>}
         <Reacciones d={d} />
         <Comentarios d={d} />
-        {d.personaId === yo.id && <BotonConfirmar texto="Quitar mi dibujo" pregunta="¿Quitar este dibujo?" si="Sí, quitarlo" onSi={() => quitar(d.id)} />}
+        {d.personaId === yo.id && <BotonConfirmar texto={t('Quitar mi dibujo')} pregunta={t('¿Quitar este dibujo?')} si={t('Sí, quitarlo')} onSi={() => quitar(d.id)} />}
       </div>
     </article>
   );

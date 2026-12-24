@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { nombreMes, paginaDe, TOTAL_PAGINAS } from '../dominio/club';
+import { paginaDe, TOTAL_PAGINAS } from '../dominio/club';
 import { useClub } from '../aplicacion/useClub';
 import { fotoPagina } from '../infraestructura/paginasLibro';
 import { Boton, Hoja } from './atomos';
+import { nombreMes, t } from './idioma';
 import { crearGiro, Rodillo } from './moleculas';
 
 const PAGINAS = Array.from({ length: TOTAL_PAGINAS }, (_, i) => i + 1);
@@ -34,14 +35,14 @@ export function Tragaperras({ quieto }: { quieto: boolean }) {
   return (
     <>
       <div ref={maquina} className={`maquina ${fase}`}>
-        <p className="letrero" role="status">{fase === 'premio' ? `¡Página ${pagina}!` : `Página de ${nombreMes(mes)}`}</p>
+        <p className="letrero" role="status">{fase === 'premio' ? t('¡Página {n}!', { n: pagina }) : t('Página de {mes}', { mes: nombreMes(mes) })}</p>
         <div className="linea" aria-hidden="true">
           <Hoja />
           <Rodillo giro={giro} pintar={(n) => <><img src={fotoPagina(n)} alt="" /><b>{n}</b></>} />
           <Hoja espejo />
         </div>
       </div>
-      <Boton tipo="principal" className="grande" onClick={tirar} aria-disabled={fase !== 'espera'}>{fase === 'espera' ? 'Girar' : 'Girando…'}</Boton>
+      <Boton tipo="principal" className="grande" onClick={tirar} aria-disabled={fase !== 'espera'}>{t(fase === 'espera' ? 'Girar' : 'Girando…')}</Boton>
     </>
   );
 }

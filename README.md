@@ -26,6 +26,11 @@ El sorteo de diciembre de 2026 dura hasta el 1 de febrero de 2027 (`SIGUE_CON`);
 La primera vez que se abre la web sale el regalo (`src/ui/Bienvenida.tsx`); se puede volver a ver desde Ajustes.
 El icono para la pantalla de inicio está en `public/` (`icono-192.png`, `icono-512.png`, `apple-touch-icon.png` y `favicon.png`).
 
+## Idiomas
+
+Español e inglés, desde Ajustes o en la primera pantalla del regalo. Los textos están en `src/ui/idioma.ts`: la clave es el
+español y, si falta una traducción, la web no compila.
+
 ## Dónde se guardan los datos
 
 En listas (`personas`, `dibujos` y `girados`) dentro del navegador de cada persona, sin servidor.

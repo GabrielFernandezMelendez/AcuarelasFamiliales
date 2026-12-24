@@ -31,24 +31,18 @@ export const mesAnterior = (mes: string, n = 1) => {
   const [a, m] = mes.split('-').map(Number);
   return mesDe(new Date(a, m - 1 - n, 1));
 };
-const soloMes = (mes: string) => {
-  const [a, m] = mes.split('-').map(Number);
-  return new Date(a, m - 1, 1).toLocaleDateString('es-ES', { month: 'long' });
-};
 const mesSiguiente = (mes: string) => mesAnterior(mes, -1);
 
 /** Mes del sorteo que manda en una fecha (enero de 2027 sigue con el de diciembre). */
 export const sorteoDeFecha = (f: Date) => SIGUE_CON[mesDe(f)] ?? mesDe(f);
-/** Nombre para enseñar: «marzo», o «diciembre y enero» si dura dos meses. */
-export const nombreMes = (mes: string) =>
-  [mes, ...Object.keys(SIGUE_CON).filter((m) => SIGUE_CON[m] === mes)].map(soloMes).join(' y ');
+/** Meses que cubre un sorteo: uno, o dos si se alarga. */
+export const mesesDe = (mes: string) => [mes, ...Object.keys(SIGUE_CON).filter((m) => SIGUE_CON[m] === mes)];
 /** Primer mes con sorteo nuevo después de este. */
 export function proximoSorteo(mes: string): string {
   let m = mesSiguiente(mes);
   while (SIGUE_CON[m]) m = mesSiguiente(m);
   return m;
 }
-export const fechaProximo = (mes: string) => `1 de ${soloMes(proximoSorteo(mes))}`;
 
 /** Página que toca en un mes: depende solo del calendario, nunca del móvil ni del azar. */
 export function paginaDe(mes: string): number {
