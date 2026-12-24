@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import ruleta from '../assets/paginas-ejemplo/04.jpg';
 import lineas from '../assets/paginas-ejemplo/01.jpg';
 import azafran from '../assets/ejemplos/azafran.jpg';
+import mandalaA from '../assets/ejemplos/mandala-a.jpg';
 import anemona from '../assets/ejemplos/anemona-azul.jpg';
 import { Boton, Cara, Hoja, Icono } from './atomos';
 import { t, type Texto } from './idioma';
@@ -11,12 +12,12 @@ const CAMARA = 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0
 /** Una pantalla por idea, con un dibujo que se mueve y enseña el gesto. */
 const PASOS: { titulo: Texto; texto: Texto; escena: () => ReactNode }[] = [
   {
-    titulo: 'Gira la ruleta', texto: 'En «Sorteo», pulsa Girar una vez al mes. A toda la familia le sale la misma página del libro.',
+    titulo: 'Gira la ruleta', texto: 'En «Sorteo», pulsa Girar una vez al mes. A toda la familia le sale el mismo mandala del libro.',
     escena: () => <div className="t-ruleta"><Hoja /><div className="papel"><img src={lineas} alt="" /><img className="pasa" src={ruleta} alt="" /></div><Hoja espejo /></div>
   },
   {
     titulo: 'Sube tu dibujo', texto: 'Cuando lo tengas pintado, entra en «Subir», hazle una foto y cuenta algo si te apetece.',
-    escena: () => <div className="papel t-foto"><img src={azafran} alt="" /><span className="flash" /><span className="boton-foto"><Icono d={CAMARA} t={34} /></span></div>
+    escena: () => <div className="papel t-foto"><img src={mandalaA} alt="" /><span className="flash" /><span className="boton-foto"><Icono d={CAMARA} t={34} /></span></div>
   },
   {
     titulo: 'Pon un emoji', texto: 'Debajo de cada dibujo, pulsa «Reaccionar» y elige un emoji. Si quieres quitarlo, vuelve a tocarlo.',

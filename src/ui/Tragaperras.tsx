@@ -35,7 +35,7 @@ export function Tragaperras({ quieto }: { quieto: boolean }) {
   return (
     <>
       <div ref={maquina} className={`maquina ${fase}`}>
-        <p className="letrero" role="status">{fase === 'premio' ? t('¡Página {n}!', { n: pagina }) : t('Página de {mes}', { mes: nombreMes(mes) })}</p>
+        <p className="letrero" role="status">{fase === 'premio' ? t('¡Mandala {n}!', { n: pagina }) : t('Mandala de {mes}', { mes: nombreMes(mes) })}</p>
         <div className="linea" aria-hidden="true">
           <Hoja />
           <Rodillo giro={giro} pintar={(n) => <><img src={fotoPagina(n)} alt="" /><b>{n}</b></>} />

@@ -45,7 +45,7 @@
 @keyframes estallar { 0% { opacity: 0; transform: scale(.2) } 12% { opacity: 1 } 55% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--g)) } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 170px)) rotate(calc(var(--g) + 220deg)) } }
 
 /* Una lámina que se pinta sola */
-.papel { --p: min(60cqw, 68cqh, 280px); position: relative; width: var(--p); aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: #fbfaf6; box-shadow: 0 10px 30px #0c0628; border: 6px solid #fbfaf6 }
+.papel { --p: min(76cqw, 86cqh, 320px); position: relative; width: var(--p); aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #fbfaf6; box-shadow: 0 10px 30px #0c0628; border: 6px solid #fbfaf6 }
 .papel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .pintando { animation: aparecer .6s both }
 .pintando .papel { transform: rotate(-2deg) }
@@ -102,7 +102,8 @@
 [data-tema=claro] .tutorial .puntos .aqui { background: var(--activo) }
 [data-tema=claro] .tutorial .mandos { background: linear-gradient(#fbfaf600, #fbfaf6f0 22px) }
 [data-tema=claro] .tutorial .papel { box-shadow: 0 8px 22px #43308640 }
-.tutorial .papel { --p: min(56cqw, 66cqh, 270px) }
+.tutorial .papel { --p: min(56cqw, 84cqh, 300px) }
+.tutorial .t-foto { --p: min(76cqw, 84cqh, 320px) }
 
 .t-ruleta { display: grid; grid-template-columns: 60px auto 60px; align-items: center; gap: 8px }
 .t-ruleta .papel { border-color: #6f50b8 }

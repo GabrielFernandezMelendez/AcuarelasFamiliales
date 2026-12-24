@@ -77,9 +77,9 @@ export function TarjetaDibujo({ d, conMes }: { d: Dibujo; conMes?: boolean }) {
   return (
     <article className="tarjeta">
       <h3 className="autora">
-        {conMes ? t('{mes}, página {n}', { mes: mayus(nombreMes(d.mes)), n: d.pagina }) : <><Cara p={p} t={48} />{p.apodo}</>}
+        {conMes ? t('{mes}, mandala {n}', { mes: mayus(nombreMes(d.mes)), n: d.pagina }) : <><Cara p={p} t={48} />{p.apodo}</>}
       </h3>
-      <img className="dibujo" src={d.imagen} alt={t('Dibujo de {quien}, página {n}', { quien: p.apodo, n: d.pagina })} loading="lazy" />
+      <img className="dibujo" src={d.imagen} alt={t('Dibujo de {quien}, mandala {n}', { quien: p.apodo, n: d.pagina })} loading="lazy" />
       <div className="pie">
         {d.texto && <p className="comentario">{d.texto}</p>}
         <Reacciones d={d} />

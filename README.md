@@ -1,6 +1,6 @@
 # Club de acuarelas
 
-Web para móvil: cada mes se sortea una página del libro de acuarelas y la familia comparte sus dibujos.
+Web para móvil: cada mes se sortea un dibujo del libro de mandalas y la familia comparte sus dibujos.
 
 ```bash
 npm install
@@ -11,7 +11,7 @@ npm run build   # genera dist/
 
 ## Fotos de las páginas del libro
 
-Guarda las fotos en `src/assets/paginas/` con el número de hoja: `01.jpg`, `02.jpg` … `20.jpg`.
+Guarda las fotos en `src/assets/paginas/` con el número de mandala, contando desde el principio del libro: `01.jpg`, `02.jpg` … `20.jpg`.
 Mientras falte alguna, el sorteo enseña un dibujo de ejemplo con ese número.
 El repositorio es público, así que esas fotos también lo serán.
 
