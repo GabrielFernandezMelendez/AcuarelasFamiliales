@@ -10,6 +10,7 @@ import musica from '../assets/regalo/noche-de-paz.mp3';
 import type { Idioma } from '../aplicacion/puertos';
 import { Boton, Icono } from './atomos';
 import { t, type Texto } from './idioma';
+import { Instalar } from './Instalar';
 
 const PASOS: { titulo: Texto; texto: Texto | '' }[] = [
   { titulo: 'Ha llegado un regalo', texto: 'Es para ti y para toda la familia.' },
@@ -119,7 +120,7 @@ export function Bienvenida({ quieto, idioma, onIdioma, onFin }: { quieto: boolea
         </div>
         </>}
         <div className="mandos">
-          {paso === 0 ? <Boton tipo="principal" className="grande" onClick={abrir} aria-disabled={abierto}>{t(abierto ? 'Abriendo…' : 'Abrir regalo')}</Boton> : (
+          {paso === 0 ? <>{!abierto && <Instalar />}<Boton tipo="principal" className="grande" onClick={abrir} aria-disabled={abierto}>{t(abierto ? 'Abriendo…' : 'Abrir regalo')}</Boton></> : (
             <>
               <div className="puntos" role="img" aria-label={t('Pantalla {n} de {total}', { n: paso, total: PASOS.length - 1 })}>{PASOS.slice(1).map((p, i) => <i key={p.titulo} className={i + 1 === paso ? 'aqui' : ''} />)}</div>
               <Boton tipo="principal" className="grande" onClick={() => { setSentido('va'); if (ultimo) onFin(); else setPaso(paso + 1); }}>{t(ultimo ? 'Entrar al club' : 'Siguiente')}</Boton>
