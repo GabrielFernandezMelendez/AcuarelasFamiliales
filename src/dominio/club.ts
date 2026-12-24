@@ -4,9 +4,11 @@ export const TOTAL_PAGINAS = 20;
 export const MAX_APODO = 14;
 
 export interface Persona { id: string; apodo: string; foto?: string; ejemplo?: boolean }
+export interface Comentario { id: string; personaId: string; texto: string }
 export interface Dibujo {
   id: string; personaId: string; mes: string; pagina: number; imagen: string; texto: string;
-  reacciones: Record<string, string>; ejemplo?: boolean; // persona -> emoji (una por persona)
+  reacciones: Record<string, string>; // persona -> emoji (una por persona)
+  comentarios?: Comentario[]; ejemplo?: boolean;
 }
 /** girados: meses cuya ruleta ya se ha girado en este navegador. */
 export interface Club { personas: Persona[]; dibujos: Dibujo[]; girados: string[] }
@@ -83,6 +85,13 @@ export function reaccionar(c: Club, id: string, emoji: string, personaId: string
     return { ...d, reacciones: antes === emoji ? resto : { ...resto, [personaId]: emoji } };
   }) };
 }
+export const comentar = (c: Club, id: string, m: Comentario): Club =>
+  ({ ...c, dibujos: c.dibujos.map((d) => (d.id === id && m.texto.trim() ? { ...d, comentarios: [...(d.comentarios ?? []), { ...m, texto: m.texto.trim() }] } : d)) });
+
+/** Cada persona solo puede quitar sus propios comentarios. */
+export const quitarComentario = (c: Club, id: string, comentarioId: string, personaId: string): Club =>
+  ({ ...c, dibujos: c.dibujos.map((d) => (d.id === id ? { ...d, comentarios: d.comentarios?.filter((m) => !(m.id === comentarioId && m.personaId === personaId)) } : d)) });
+
 /** Emojis de un dibujo con cuántas personas los han puesto, de más a menos. */
 export function recuento(d: Dibujo): [string, number][] {
   const m = new Map<string, number>();
@@ -105,6 +114,9 @@ export function quitarEjemplos(c: Club): Club {
     ...c,
     personas: c.personas.filter((p) => !p.ejemplo),
     dibujos: c.dibujos.filter((d) => !d.ejemplo)
-      .map((d) => ({ ...d, reacciones: Object.fromEntries(Object.entries(d.reacciones).filter(([id]) => !fuera.has(id))) }))
+      .map((d) => ({
+        ...d, comentarios: d.comentarios?.filter((m) => !fuera.has(m.personaId)),
+        reacciones: Object.fromEntries(Object.entries(d.reacciones).filter(([id]) => !fuera.has(id)))
+      }))
   };
 }

@@ -89,6 +89,10 @@ nav a[aria-current] { background: var(--activo); color: var(--activo-tinta) }
 .rejilla .emoji { min-height: 56px; padding: 0; font-size: 32px; border: 2px solid transparent; border-radius: 14px; background: var(--fondo) }
 .rejilla .emoji[aria-pressed=true] { border-color: var(--activo); background: var(--elegido) }
 .reaccion[aria-pressed=true] { background: var(--activo); border-color: var(--activo); color: var(--activo-tinta) }
+.comentarios { border-top: 2px solid var(--linea); padding-top: 14px }
+.mensaje { display: flex; gap: 12px; align-items: flex-start }
+.mensaje > div { flex: 1; background: var(--fondo); border-radius: 4px 16px 16px 16px; padding: 10px 14px }
+[data-contraste=si] .mensaje > div { border: 2px solid var(--linea) }
 .persona { width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--linea); background: var(--tarjeta); display: flex; align-items: center; gap: 16px }
 .persona > span:last-child { display: flex; flex-direction: column; overflow-wrap: anywhere }
 .persona strong { font-size: 1.2em; line-height: 1.2 }

@@ -37,6 +37,8 @@ export function useCrearClub(almacen: AlmacenClub, perfil: AlmacenPerfil, ejempl
     },
     quitar: (id: string) => yo && cambiar((c) => D.quitarDibujo(c, id, yo.id)),
     reaccionar: (id: string, emoji: string) => yo && cambiar((c) => D.reaccionar(c, id, emoji, yo.id)),
+    comentar: (id: string, texto: string) => yo && cambiar((c) => D.comentar(c, id, { id: nuevoId(), personaId: yo.id, texto })),
+    quitarComentario: (id: string, comentarioId: string) => yo && cambiar((c) => D.quitarComentario(c, id, comentarioId, yo.id)),
     girar: () => cambiar((c) => D.girar(c, mes)),
     quitarEjemplos: () => cambiar(D.quitarEjemplos),
     empezarDeCero: async () => {

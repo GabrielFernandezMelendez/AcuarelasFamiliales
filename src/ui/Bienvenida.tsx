@@ -1,0 +1,91 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import caja from '../assets/regalo/caja.webp';
+import tapa from '../assets/regalo/tapa.webp';
+import ramo from '../assets/regalo/ramo.webp';
+import abeto from '../assets/regalo/abeto.webp';
+import lineas from '../assets/paginas-ejemplo/01.jpg';
+import azafran from '../assets/ejemplos/azafran.jpg';
+import anemona from '../assets/ejemplos/anemona-azul.jpg';
+import { Boton } from './atomos';
+
+const PASOS = [
+  { titulo: 'Ha llegado un regalo', texto: 'Es para ti y para toda la familia.' },
+  { titulo: '¡Felices fiestas, familia!', texto: 'En estas fechas tan bonitas, lo mejor es estar en familia. Este detalle es para que este año estemos todavía más unidos.' },
+  { titulo: 'Un dibujo al mes', texto: 'Cada mes, la ruleta elige una página de tu libro de acuarelas. A toda la familia le sale la misma.' },
+  { titulo: 'Pinta, comparte y comenta', texto: 'Hazle una foto a tu dibujo y súbela aquí. Podréis poneros emojis y escribiros algo bonito.' }
+];
+const COLORES = ['#c3a0e6', '#f7b3c6', '#ffc53d', '#7cc08f', '#f08a70', '#a9b8ee'];
+const vars = (v: Record<string, string>) => v as CSSProperties;
+
+// Posiciones fijas: la nieve y los pétalos salen repartidos y siempre igual
+const COPOS = Array.from({ length: 26 }, (_, i) => vars({
+  left: `${(i * 37 + 5) % 100}%`, top: `${(i * 23 + 9) % 96}%`, '--t': `${4 + (i % 5) * 1.6}px`, '--d': `${11 + (i * 7) % 9}s`, '--r': `${-((i * 13) % 18)}s`, '--v': `${(i % 2 ? 1 : -1) * (14 + (i % 4) * 9)}px`
+}));
+const PETALOS = Array.from({ length: 28 }, (_, i) => {
+  const a = -Math.PI / 2 + ((i % 14) - 6.5) * 0.2, f = 120 + ((i * 41) % 120);
+  return vars({ background: COLORES[i % 6], '--x': `${Math.round(Math.cos(a) * f)}px`, '--y': `${Math.round(Math.sin(a) * f * 1.25)}px`, '--g': `${(i * 67) % 360}deg`, animationDelay: `${0.35 + (i % 7) * 0.05}s` });
+});
+
+/** Presentación que sale la primera vez: se abre el regalo y se cuenta qué es la web. */
+export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => void }) {
+  const [paso, setPaso] = useState(0), [abierto, setAbierto] = useState(false);
+  const titulo = useRef<HTMLHeadingElement>(null), reloj = useRef<number>(undefined);
+  useEffect(() => () => clearTimeout(reloj.current), []);
+  useEffect(() => { if (paso) titulo.current?.focus({ preventScroll: true }); }, [paso]);
+
+  const abrir = () => {
+    if (abierto) return;
+    setAbierto(true);
+    const sinMover = quieto || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reloj.current = window.setTimeout(() => setPaso(1), sinMover ? 0 : 2300);
+  };
+  const ultimo = paso === PASOS.length - 1;
+
+  return (
+    <div className={`bienvenida ${abierto ? 'abierto' : ''} ${quieto ? 'quieta' : ''}`}>
+      <div className="nieve" aria-hidden="true">{COPOS.map((s, i) => <i key={i} style={s} />)}</div>
+      <img className="abeto" src={abeto} alt="" /><img className="abeto derecha" src={abeto} alt="" />
+      <main>
+        <div className="mensaje-regalo" key={paso}>
+          <h1 ref={titulo} tabIndex={-1}>{PASOS[paso].titulo}</h1>
+          <p>{PASOS[paso].texto}</p>
+        </div>
+        <div className="escena" aria-hidden="true">
+          {paso < 2 && (
+            <div className="regalo">
+              <div className="brillo" />
+              <img className="ramo" src={ramo} alt="" />
+              <img className="caja" src={caja} alt="" />
+              <img className="tapa" src={tapa} alt="" />
+              {abierto && PETALOS.map((s, i) => <i key={i} className="petalo" style={s} />)}
+            </div>
+          )}
+          {paso === 2 && (
+            <div className="pintando">
+              <div className="papel"><img src={lineas} alt="" /><img className="color" src={azafran} alt="" /></div>
+            </div>
+          )}
+          {paso === 3 && (
+            <div className="compartir">
+              <div className="papel"><img src={anemona} alt="" /></div>
+              <span className="globo">¡Qué bonito!</span>
+              <span className="salta e1">❤️</span><span className="salta e2">👏</span><span className="salta e3">🌸</span>
+            </div>
+          )}
+        </div>
+        <div className="mandos">
+          {paso === 0 ? <Boton tipo="principal" className="grande" onClick={abrir} aria-disabled={abierto}>{abierto ? 'Abriendo…' : 'Abrir regalo'}</Boton> : (
+            <>
+              <div className="puntos" role="img" aria-label={`Pantalla ${paso} de ${PASOS.length - 1}`}>{PASOS.slice(1).map((p, i) => <i key={p.titulo} className={i + 1 === paso ? 'aqui' : ''} />)}</div>
+              <Boton tipo="principal" className="grande" onClick={() => (ultimo ? onFin() : setPaso(paso + 1))}>{ultimo ? 'Entrar al club' : 'Siguiente'}</Boton>
+              <div className="secundarios">
+                {paso > 1 && <Boton tipo="texto" onClick={() => setPaso(paso - 1)}>Atrás</Boton>}
+                {!ultimo && <Boton tipo="texto" onClick={onFin}>Saltar</Boton>}
+              </div>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

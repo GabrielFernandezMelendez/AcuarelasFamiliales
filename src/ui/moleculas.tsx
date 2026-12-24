@@ -43,6 +43,35 @@ function Reacciones({ d }: { d: Dibujo }) {
   );
 }
 
+/** Conversación debajo de cada dibujo. */
+function Comentarios({ d }: { d: Dibujo }) {
+  const { club, yo, comentar, quitarComentario } = useClub();
+  const [texto, setTexto] = useState('');
+  const lista = d.comentarios ?? [];
+  return (
+    <section className="columna comentarios" aria-label="Comentarios">
+      {lista.map((m) => {
+        const p = personaDe(club, m.personaId);
+        return p && (
+          <div key={m.id} className="mensaje">
+            <Cara p={p} t={40} />
+            <div>
+              <strong>{p.apodo}</strong>
+              <p>{m.texto}</p>
+              {m.personaId === yo.id && <BotonConfirmar tipo="texto" texto="Quitar" pregunta="¿Quitar este comentario?" si="Sí, quitarlo" onSi={() => quitarComentario(d.id, m.id)} />}
+            </div>
+          </div>
+        );
+      })}
+      <form className="columna" onSubmit={(e) => { e.preventDefault(); if (texto.trim()) { comentar(d.id, texto); setTexto(''); } }}>
+        <label htmlFor={`comentar-${d.id}`}>Escribe un comentario</label>
+        <textarea id={`comentar-${d.id}`} className="campo" rows={1} maxLength={300} value={texto} onChange={(e) => setTexto(e.target.value)} />
+        {texto.trim() && <button type="submit" className="boton principal">Enviar comentario</button>}
+      </form>
+    </section>
+  );
+}
+
 export function TarjetaDibujo({ d, conMes }: { d: Dibujo; conMes?: boolean }) {
   const { club, yo, quitar } = useClub();
   const p = personaDe(club, d.personaId);
@@ -56,6 +85,7 @@ export function TarjetaDibujo({ d, conMes }: { d: Dibujo; conMes?: boolean }) {
       <div className="pie">
         {d.texto && <p className="comentario">{d.texto}</p>}
         <Reacciones d={d} />
+        <Comentarios d={d} />
         {d.personaId === yo.id && <BotonConfirmar texto="Quitar mi dibujo" pregunta="¿Quitar este dibujo?" si="Sí, quitarlo" onSi={() => quitar(d.id)} />}
       </div>
     </article>

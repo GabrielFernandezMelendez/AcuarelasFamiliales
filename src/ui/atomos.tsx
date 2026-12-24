@@ -38,9 +38,9 @@ export function ElegirFoto({ texto, camara, preparar, onFoto }: { texto: string;
 }
 
 /** Acción que no se puede deshacer: siempre pregunta antes. */
-export function BotonConfirmar({ texto, pregunta, si, onSi }: { texto: string; pregunta: string; si: string; onSi: () => void }) {
+export function BotonConfirmar({ tipo, texto, pregunta, si, onSi }: { tipo?: Tipo; texto: string; pregunta: string; si: string; onSi: () => void }) {
   const [abierto, setAbierto] = useState(false);
-  if (!abierto) return <Boton onClick={() => setAbierto(true)}>{texto}</Boton>;
+  if (!abierto) return <Boton tipo={tipo} onClick={() => setAbierto(true)}>{texto}</Boton>;
   return (
     <div className="confirmar" role="group" aria-label={pregunta}>
       <p><strong>{pregunta}</strong></p>

@@ -43,6 +43,13 @@ describe('club', () => {
     expect(c.dibujos[0].reacciones).toEqual({ b: '🌸', c: '👏' });
     expect(D.reaccionar(c, 'd', '🌸', 'b').dibujos[0].reacciones).toEqual({ c: '👏' });
   });
+  it('se comenta, sin textos vacíos, y cada persona quita solo lo suyo', () => {
+    let c = D.publicarDibujo(D.clubVacio(), dibujo('d', 'a'));
+    c = D.comentar(D.comentar(c, 'd', { id: 'm', personaId: 'b', texto: ' Qué bonito ' }), 'd', { id: 'n', personaId: 'b', texto: '  ' });
+    expect(c.dibujos[0].comentarios).toEqual([{ id: 'm', personaId: 'b', texto: 'Qué bonito' }]);
+    expect(D.quitarComentario(c, 'd', 'm', 'a').dibujos[0].comentarios).toHaveLength(1);
+    expect(D.quitarComentario(c, 'd', 'm', 'b').dibujos[0].comentarios).toHaveLength(0);
+  });
   it('reconoce emojis enteros y rechaza letras y números', () => {
     expect(D.primerEmoji('hola 👍🏽')).toBe('👍🏽');
     expect(D.primerEmoji('👩‍👧')).toBe('👩‍👧');

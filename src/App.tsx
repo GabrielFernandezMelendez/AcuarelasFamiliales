@@ -4,6 +4,7 @@ import type { Ajustes } from './aplicacion/puertos';
 import { almacenClub, almacenPerfil } from './infraestructura/almacenNavegador';
 import { ejemplos } from './infraestructura/ejemplos';
 import { Boton, Icono } from './ui/atomos';
+import { Bienvenida } from './ui/Bienvenida';
 import { DatosNavegador, EsteMes, FormPerfil, PantallaAjustes, PantallaPersona, PantallaSorteo, Perfiles, Subir } from './ui/pantallas';
 
 const NAV: [string, string, string][] = [
@@ -27,6 +28,7 @@ export default function App() {
   const [ruta, setRuta] = useState(rutaActual);
   const [aviso, setAviso] = useState('');
   const [ajustes, setAjustes] = useState<Ajustes>(almacenPerfil.ajustes);
+  const [regalo, setRegalo] = useState(!almacenPerfil.regaloAbierto());
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -56,6 +58,7 @@ export default function App() {
 
   const ir = useCallback((r: string) => { location.hash = r; }, []);
   const { club, yo } = c;
+  if (regalo) return <Bienvenida quieto={ajustes.quieto} onFin={() => { almacenPerfil.ponerRegaloAbierto(true); setRegalo(false); }} />;
   if (!club) return <p className="cargando">Abriendo el club…</p>;
 
   // Primera vez en este navegador: crear perfil. No se muestran los de las demás.
@@ -100,7 +103,7 @@ export default function App() {
           {base === 'perfiles' && <Perfiles ir={ir} />}
           {base === 'persona' && <PantallaPersona key={ruta} id={ruta.slice(8)} ir={ir} />}
           {base === 'perfil' && <FormPerfil club={club} yo={yo} onGuardar={async (a, f) => { await c.guardarPerfil(a, f); setAviso('Tu perfil está guardado.'); ir('perfiles'); }} />}
-          {base === 'ajustes' && <><PantallaAjustes a={ajustes} onCambio={setAjustes} /><DatosNavegador avisar={setAviso} /></>}
+          {base === 'ajustes' && <><PantallaAjustes a={ajustes} onCambio={setAjustes} /><DatosNavegador avisar={setAviso} verRegalo={() => setRegalo(true)} /></>}
         </main>
         <nav aria-label="Secciones">
           {NAV.map(([id, texto, d]) => (
