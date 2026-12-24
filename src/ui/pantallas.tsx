@@ -47,17 +47,17 @@ export function EsteMes({ ir, verTutorial }: { ir: Ir; verTutorial: () => void }
     <>
       {club.girados.includes(mes) ? (
         <section className="tarjeta">
-          <img className="lamina" src={fotoPagina(pagina)} alt={t('Página {n} del libro, sin pintar', { n: pagina })} />
+          <img className="lamina" src={fotoPagina(pagina)} alt={t('Mandala {n} del libro, sin pintar', { n: pagina })} />
           <div className="pie">
-            <h2 className="titulo1">{t('{mes}: página {n}', { mes: mayus(nombreMes(mes)), n: pagina })}</h2>
-            <p>{t('Abre tu libro y cuenta hasta la hoja {n}. Hay tiempo hasta el {fecha}.', { n: pagina, fecha: fechaProximo(mes) })}</p>
+            <h2 className="titulo1">{t('{mes}: mandala {n}', { mes: mayus(nombreMes(mes)), n: pagina })}</h2>
+            <p>{t('Abre tu libro y cuenta hasta el mandala {n}. Hay tiempo hasta el {fecha}.', { n: pagina, fecha: fechaProximo(mes) })}</p>
             <Boton tipo="principal" className="grande" onClick={() => ir('subir')}>{t('Subir mi dibujo')}</Boton>
           </div>
         </section>
       ) : (
         <section className="tarjeta pie">
           <h2 className="titulo1">{t('¿Qué pintamos en {mes}?', { mes: nombreMes(mes) })}</h2>
-          <p>{t('Gira la ruleta para descubrir la página. A toda la familia le sale la misma.')}</p>
+          <p>{t('Gira la ruleta para descubrir el mandala. A toda la familia le sale el mismo.')}</p>
           <Boton tipo="principal" className="grande" onClick={() => ir('sorteo')}>{t('Ir al sorteo')}</Boton>
         </section>
       )}
@@ -78,15 +78,15 @@ export function PantallaSorteo({ ir, quieto }: { ir: Ir; quieto: boolean }) {
     <>
       <h2 className="oculto">{t('¿Qué pintamos en {mes}?', { mes: nombreMes(mes) })}</h2>
       <Tragaperras quieto={quieto} />
-      <p>{t('Se gira una vez y a toda la familia le sale la misma página.')}</p>
+      <p>{t('Se gira una vez y a toda la familia le sale el mismo mandala.')}</p>
     </>
   );
   const pagina = paginaDe(mes);
   return (
     <>
       <section className="resultado" role="status">
-        <h2 className="titulo1">{t('En {mes} pintamos la página {n}', { mes: nombreMes(mes), n: pagina })}</h2>
-        <img src={fotoPagina(pagina)} alt={t('Página {n} del libro, sin pintar', { n: pagina })} />
+        <h2 className="titulo1">{t('En {mes} pintamos el mandala {n}', { mes: nombreMes(mes), n: pagina })}</h2>
+        <img src={fotoPagina(pagina)} alt={t('Mandala {n} del libro, sin pintar', { n: pagina })} />
         <p>{t('Próximo sorteo:')} <strong>{fechaProximo(mes)}</strong></p>
       </section>
       <Boton tipo="principal" className="grande" onClick={() => ir('mes')}>{t('Ir a este mes')}</Boton>
@@ -99,7 +99,7 @@ export function Subir({ ir, avisar }: { ir: Ir; avisar: (t: string) => void }) {
   const [foto, setFoto] = useState(''), [texto, setTexto] = useState(''), [falta, setFalta] = useState(false), [enviando, setEnviando] = useState(false);
   if (!club.girados.includes(mes)) return (
     <>
-      <p>{t('Antes de subir tu dibujo, gira la ruleta para saber qué página toca.')}</p>
+      <p>{t('Antes de subir tu dibujo, gira la ruleta para saber qué mandala toca.')}</p>
       <Boton tipo="principal" className="grande" onClick={() => ir('sorteo')}>{t('Ir al sorteo')}</Boton>
     </>
   );

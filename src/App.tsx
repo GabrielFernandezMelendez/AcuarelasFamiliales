@@ -96,7 +96,7 @@ export default function App() {
       ) : (
         <main className="entrada">
           <div className="portada"><h1>{t('Club de acuarelas')}</h1><p>{t('Un dibujo al mes, pintado en familia.')}</p></div>
-          <div className="flor" aria-hidden="true" />
+          <div className="franja" aria-hidden="true" />
           <div className="cuerpo">
             <FormPerfil club={club} onGuardar={async (a, f) => { await c.guardarPerfil(a, f); ir('mes'); }} />
             <p>{t('Sin contraseña ni correo. Este móvil te recordará.')}</p>

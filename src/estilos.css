@@ -84,7 +84,7 @@ nav a[aria-current] { color: var(--activo-tinta) }
 .entrada { padding: 0; gap: 0 }
 .portada { background: var(--barra) url('./assets/acuarela/cabecera.webp') center top / 100% 130%; color: #fff; padding: 28px 20px 20px }
 .portada h1 { font-size: 2.1em; line-height: 1.05; margin-bottom: 6px }
-.flor { height: 160px; background: #fbfaf6 url('./assets/ejemplos/azafran.jpg') center 26% / 390px auto repeat-x }
+.franja { height: 160px; background: #fbfaf6 url('./assets/ejemplos/mandala-b.jpg') center 26% / 390px auto repeat-x }
 .cuerpo { padding: 22px 20px 32px; display: flex; flex-direction: column; gap: 16px }
 .mi-foto { display: flex; align-items: center; gap: 16px }
 .mi-foto .columna { flex: 1 }
@@ -93,7 +93,7 @@ nav a[aria-current] { color: var(--activo-tinta) }
 .tarjeta { background: var(--tarjeta); border: 2px solid var(--linea); border-radius: 24px 16px 26px 14px / 16px 26px 14px 24px; overflow: hidden }
 .pie { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px }
 .autora { padding: 12px 16px; font-size: 1.15em; line-height: 1.2; display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere }
-.lamina { width: 100%; height: 290px; object-fit: cover; object-position: center 25%; background: #fbfaf6 }
+.lamina { width: 100%; height: 320px; object-fit: contain; background: #fbfaf6 }
 .dibujo, .previa { width: 100%; max-height: 74vh; object-fit: contain; background: #fbfaf6 }
 .previa { border-radius: 18px; border: 2px solid var(--linea) }
 .comentario { font-size: 1.05em; white-space: pre-line }
@@ -139,12 +139,12 @@ nav a[aria-current] { color: var(--activo-tinta) }
 .rodillo::after { bottom: 0; background: linear-gradient(#ece5f8b8, #e4d9f6f5); border-top: 4px solid #b79fe3 }
 .premio .rodillo::before, .premio .rodillo::after { border-color: #6f50b8 }
 .cromo { position: relative; height: var(--alto); background: #fbfaf6; color: #231a3d; display: flex; align-items: center; justify-content: center }
-.cromo > img { width: 100%; height: 100%; object-fit: cover; object-position: center 22% }
+.cromo > img { width: 100%; height: 100%; object-fit: contain }
 .cromo b { position: absolute; right: 2px; bottom: 8px; width: 84px; height: 60px; display: grid; place-items: center; background: url('./assets/acuarela/mancha.png') center / 100% 100%; color: #1f1638; font: 700 34px/1 'Averia Serif Libre', Georgia, serif }
 
 .resultado { background: var(--barra) url('./assets/regalo/noche.webp') center / cover; color: #fff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; animation: llegar .45s }
 [data-contraste=si] .resultado { border: 2px solid var(--borde) }
-.resultado > img { width: 100%; height: 320px; object-fit: cover; object-position: center 25%; border-radius: 12px; background: #fbfaf6 }
+.resultado > img { width: 100%; height: 320px; object-fit: contain; border-radius: 12px; background: #fbfaf6 }
 .resultado strong { color: var(--sol) }
 @keyframes llegar { from { transform: scale(.94) } }
 /* Manchas de acuarela en una esquina de cada tarjeta; el color va cambiando */

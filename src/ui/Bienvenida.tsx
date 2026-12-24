@@ -3,9 +3,9 @@ import caja from '../assets/regalo/caja.webp';
 import tapa from '../assets/regalo/tapa.webp';
 import ramo from '../assets/regalo/ramo.webp';
 import abeto from '../assets/regalo/abeto.webp';
-import lineas from '../assets/paginas-ejemplo/01.jpg';
-import azafran from '../assets/ejemplos/azafran.jpg';
-import anemona from '../assets/ejemplos/anemona-azul.jpg';
+import lineas from '../assets/ejemplos/mandala-a-lineas.jpg';
+import mandalaA from '../assets/ejemplos/mandala-a.jpg';
+import mandalaB from '../assets/ejemplos/mandala-b.jpg';
 import musica from '../assets/regalo/noche-de-paz.mp3';
 import type { Idioma } from '../aplicacion/puertos';
 import { Boton, Icono } from './atomos';
@@ -14,14 +14,14 @@ import { t, type Texto } from './idioma';
 const PASOS: { titulo: Texto; texto: Texto | '' }[] = [
   { titulo: 'Ha llegado un regalo', texto: 'Es para ti y para toda la familia.' },
   { titulo: '¡Felices fiestas, familia!', texto: 'En estas fechas tan bonitas, lo mejor es estar en familia. Este detalle es para que este año estemos todavía más unidos.' },
-  { titulo: 'Un dibujo al mes', texto: 'Cada mes, la ruleta elige una página de tu libro de acuarelas. A toda la familia le sale la misma.' },
+  { titulo: 'Un dibujo al mes', texto: 'Cada mes, la ruleta elige un dibujo de tu libro de mandalas. A toda la familia le sale el mismo.' },
   { titulo: 'Pinta, comparte y comenta', texto: 'Hazle una foto a tu dibujo y súbela aquí. Podréis poneros emojis y escribiros algo bonito.' },
   { titulo: 'Querida familia:', texto: '' }
 ];
 /** Carta de la última pantalla. */
 const CARTA: Texto[] = [
   'Este año he querido regalaros algo que no se gasta: un ratito juntos cada mes.',
-  'Da igual si la flor sale torcida o si el agua se escapa del dibujo. Lo bonito será ver lo que pinta cada uno y sentir que estamos cerca.',
+  'Da igual si te sales de la línea o si el agua se escapa del dibujo. Lo bonito será ver lo que pinta cada uno y sentir que estamos cerca.',
   'Feliz Navidad, y que el año nuevo venga lleno de color.'
 ];
 const FIRMA = 'Gabriel';
@@ -106,14 +106,14 @@ export function Bienvenida({ quieto, idioma, onIdioma, onFin }: { quieto: boolea
           )}
           {paso === 2 && (
             <div className="pintando">
-              <div className="papel"><img src={lineas} alt="" /><img className="color" src={azafran} alt="" /></div>
+              <div className="papel"><img src={lineas} alt="" /><img className="color" src={mandalaA} alt="" /></div>
             </div>
           )}
           {paso === 3 && (
             <div className="compartir">
-              <div className="papel"><img src={anemona} alt="" /></div>
+              <div className="papel"><img src={mandalaB} alt="" /></div>
               <span className="globo">{t('¡Qué bonito!')}</span>
-              <span className="salta e1">❤️</span><span className="salta e2">👏</span><span className="salta e3">🌸</span>
+              <span className="salta e1">❤️</span><span className="salta e2">👏</span><span className="salta e3">🌈</span>
             </div>
           )}
         </div>
