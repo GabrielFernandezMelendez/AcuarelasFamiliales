@@ -159,7 +159,7 @@ export function PantallaPersona({ id, ir }: { id: string; ir: Ir }) {
 const TEMAS: [Tema, string][] = [['auto', 'Como el móvil'], ['claro', 'Claro'], ['oscuro', 'Oscuro']];
 const LETRAS = ['Normal', 'Grande', 'Muy grande'];
 
-export function PantallaAjustes({ a, onCambio }: { a: Ajustes; onCambio: (a: Ajustes) => void }) {
+export function PantallaAjustes({ a, onCambio, verPresentacion }: { a: Ajustes; onCambio: (a: Ajustes) => void; verPresentacion: () => void }) {
   const Opcion = ({ on, texto, clase, pulsar }: { on: boolean; texto: string; clase?: string; pulsar: () => void }) => (
     <button type="button" className={`opcion ${clase ?? ''}`} aria-pressed={on} onClick={pulsar}><span>{texto}</span>{on && <small>Elegido</small>}</button>
   );
@@ -168,6 +168,7 @@ export function PantallaAjustes({ a, onCambio }: { a: Ajustes; onCambio: (a: Aju
   );
   return (
     <>
+      <Boton onClick={verPresentacion}>Ver de nuevo la presentación</Boton>
       <h2 className="titulo2">Tamaño de la letra</h2>
       <div className="columna">{LETRAS.map((t, i) => <span key={t}>{Opcion({ on: a.letra === i, texto: t, clase: `letra-${i}`, pulsar: () => onCambio({ ...a, letra: i as Ajustes['letra'] }) })}</span>)}</div>
       <h2 className="titulo2">Color de la pantalla</h2>
@@ -186,7 +187,6 @@ export function DatosNavegador({ avisar, verRegalo }: { avisar: (t: string) => v
   const { club, quitarEjemplos, empezarDeCero } = useClub();
   return (
     <section className="columna">
-      <Boton onClick={verRegalo}>Volver a abrir el regalo</Boton>
       <h2 className="titulo2">Datos de este móvil</h2>
       <p>Tu perfil y los dibujos se guardan solo en este navegador.</p>
       {hayEjemplos(club) && <BotonConfirmar texto="Quitar las personas de ejemplo" pregunta="¿Quitar a las personas de ejemplo y sus dibujos?" si="Sí, quitarlas" onSi={() => { quitarEjemplos(); avisar('Ejemplos quitados.'); }} />}

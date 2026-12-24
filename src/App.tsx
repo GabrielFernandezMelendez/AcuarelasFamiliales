@@ -67,7 +67,7 @@ export default function App() {
       {ruta === 'ajustes' ? (
         <>
           <header><h1>Ajustes</h1><Boton className="en-barra" onClick={() => ir('mes')}>Volver</Boton></header>
-          <main ref={main}><PantallaAjustes a={ajustes} onCambio={setAjustes} /></main>
+          <main ref={main}><PantallaAjustes a={ajustes} onCambio={setAjustes} verPresentacion={() => setRegalo(true)} /></main>
         </>
       ) : (
         <main className="entrada">
@@ -103,7 +103,7 @@ export default function App() {
           {base === 'perfiles' && <Perfiles ir={ir} />}
           {base === 'persona' && <PantallaPersona key={ruta} id={ruta.slice(8)} ir={ir} />}
           {base === 'perfil' && <FormPerfil club={club} yo={yo} onGuardar={async (a, f) => { await c.guardarPerfil(a, f); setAviso('Tu perfil está guardado.'); ir('perfiles'); }} />}
-          {base === 'ajustes' && <><PantallaAjustes a={ajustes} onCambio={setAjustes} /><DatosNavegador avisar={setAviso} verRegalo={() => setRegalo(true)} /></>}
+          {base === 'ajustes' && <><PantallaAjustes a={ajustes} onCambio={setAjustes} verPresentacion={() => setRegalo(true)} /><DatosNavegador avisar={setAviso} verRegalo={() => setRegalo(true)} /></>}
         </main>
         <nav aria-label="Secciones">
           {NAV.map(([id, texto, d]) => (
