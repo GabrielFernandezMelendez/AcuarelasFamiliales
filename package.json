@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/averia-serif-libre": "^5.3.1",
+    "@fontsource/parisienne": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

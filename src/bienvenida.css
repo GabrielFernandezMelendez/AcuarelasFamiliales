@@ -15,6 +15,7 @@
 .mensaje-regalo p { font-size: 1.12em; text-wrap: pretty; text-shadow: 0 1px 6px #140b38 }
 @keyframes aparecer { from { opacity: 0; transform: translateY(14px) } }
 
+.bienvenida main:has(.carta) { padding-top: max(76px, env(safe-area-inset-top)) }
 .bienvenida main > .escena { flex: 1 0 170px; display: grid; place-items: center; container-type: size }
 .mandos { position: sticky; bottom: calc(-1 * max(16px, env(safe-area-inset-bottom))); z-index: 1; margin: 0 -20px calc(-1 * max(16px, env(safe-area-inset-bottom))); padding: 10px 20px max(16px, env(safe-area-inset-bottom)); background: linear-gradient(#1c124400, #1c1244e6 22px); display: flex; flex-direction: column; gap: 10px }
 .mandos .texto { color: #fff; min-height: 48px; padding: 6px 10px }
@@ -61,3 +62,21 @@
 @keyframes flotar { to { transform: translateY(-9px) } }
 
 .quieta *, .quieta { animation: none !important; transition: none !important }
+
+/* Música */
+.musica { position: absolute; z-index: 2; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); min-height: 48px; padding: 6px 16px; border-radius: 24px; border: 2px solid #ffffffb0; background: #1c1244cc; color: #fff; font-weight: 700; font-size: 17px; white-space: nowrap; display: flex; align-items: center; gap: 8px; animation: aparecer .6s 1s both }
+.bienvenida.abierto .mensaje-regalo { padding-top: clamp(76px, calc((100vh - 540px) * .4), 130px) }
+@keyframes aparecer-musica { from { opacity: 0 } }
+.musica { animation-name: aparecer-musica }
+
+/* Carta de Navidad: se despliega y se firma sola */
+.carta { margin: auto 0; padding: 34px 26px 26px; border-radius: 10px; color: #231a3d; background: #fbfaf6 url('./assets/acuarela/papel.jpg') center / 100% 100%; box-shadow: 0 14px 40px #0c0628; display: flex; flex-direction: column; gap: 14px; transform-origin: 50% 0; animation: desplegar 1s cubic-bezier(.2, .9, .3, 1.1) both }
+@keyframes desplegar { from { opacity: 0; transform: perspective(900px) rotateX(-85deg) } 40% { opacity: 1 } }
+.carta h1 { font-size: 1.6em; outline: none; box-shadow: none }
+.carta p { font-size: 1.08em; text-wrap: pretty }
+.carta .despedida { margin-top: 4px }
+.carta .firma { align-self: flex-end; padding: 0 12px 6px; margin-top: -16px; font: 2.9em/1.25 Parisienne, cursive; color: #5a3aa8; animation: firmar 1.6s ease-in-out 1.3s both }
+@keyframes firmar { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+[data-contraste=si] .carta { background: #fff }
+/* Los botones van detrás de la carta para no tapar la firma en móviles bajos */
+.bienvenida main:has(.carta) .mandos { position: static; background: none }

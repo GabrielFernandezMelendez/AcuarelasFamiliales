@@ -6,14 +6,41 @@ import abeto from '../assets/regalo/abeto.webp';
 import lineas from '../assets/paginas-ejemplo/01.jpg';
 import azafran from '../assets/ejemplos/azafran.jpg';
 import anemona from '../assets/ejemplos/anemona-azul.jpg';
-import { Boton } from './atomos';
+import musica from '../assets/regalo/noche-de-paz.mp3';
+import { Boton, Icono } from './atomos';
 
 const PASOS = [
   { titulo: 'Ha llegado un regalo', texto: 'Es para ti y para toda la familia.' },
   { titulo: '¡Felices fiestas, familia!', texto: 'En estas fechas tan bonitas, lo mejor es estar en familia. Este detalle es para que este año estemos todavía más unidos.' },
   { titulo: 'Un dibujo al mes', texto: 'Cada mes, la ruleta elige una página de tu libro de acuarelas. A toda la familia le sale la misma.' },
-  { titulo: 'Pinta, comparte y comenta', texto: 'Hazle una foto a tu dibujo y súbela aquí. Podréis poneros emojis y escribiros algo bonito.' }
+  { titulo: 'Pinta, comparte y comenta', texto: 'Hazle una foto a tu dibujo y súbela aquí. Podréis poneros emojis y escribiros algo bonito.' },
+  { titulo: 'Querida familia:', texto: '' }
 ];
+/** Carta de la última pantalla. */
+const CARTA = [
+  'Este año he querido regalaros algo que no se gasta: un ratito juntos cada mes.',
+  'Da igual si la flor sale torcida o si el agua se escapa del dibujo. Lo bonito será ver lo que pinta cada uno y sentir que estamos cerca.',
+  'Feliz Navidad, y que el año nuevo venga lleno de color.'
+];
+const FIRMA = 'Gabriel';
+const NOTA = 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z';
+
+/** Música de cajita: empieza al abrir el regalo (los móviles no dejan sonar nada antes de un toque). */
+function useMusica() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [suena, setSuena] = useState(false);
+  useEffect(() => {
+    // Si se bloquea el móvil o se cambia de app, se calla
+    const alOcultar = () => { if (document.hidden) audio.current?.pause(); };
+    document.addEventListener('visibilitychange', alOcultar);
+    return () => document.removeEventListener('visibilitychange', alOcultar);
+  }, []);
+  const poner = () => { const a = audio.current; if (a) { a.volume = 0.6; a.play().catch(() => setSuena(false)); } };
+  return {
+    suena, poner, alternar: () => (suena ? audio.current?.pause() : poner()),
+    reproductor: <audio ref={audio} src={musica} loop preload="auto" onPlay={() => setSuena(true)} onPause={() => setSuena(false)} />
+  };
+}
 const COLORES = ['#c3a0e6', '#f7b3c6', '#ffc53d', '#7cc08f', '#f08a70', '#a9b8ee'];
 const vars = (v: Record<string, string>) => v as CSSProperties;
 
@@ -29,6 +56,7 @@ const PETALOS = Array.from({ length: 28 }, (_, i) => {
 /** Presentación que sale la primera vez: se abre el regalo y se cuenta qué es la web. */
 export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => void }) {
   const [paso, setPaso] = useState(0), [abierto, setAbierto] = useState(false);
+  const { suena, poner, alternar, reproductor } = useMusica();
   const titulo = useRef<HTMLHeadingElement>(null), reloj = useRef<number>(undefined);
   useEffect(() => () => clearTimeout(reloj.current), []);
   useEffect(() => { if (paso) titulo.current?.focus({ preventScroll: true }); }, [paso]);
@@ -36,6 +64,7 @@ export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => vo
   const abrir = () => {
     if (abierto) return;
     setAbierto(true);
+    poner();
     const sinMover = quieto || matchMedia('(prefers-reduced-motion: reduce)').matches;
     reloj.current = window.setTimeout(() => setPaso(1), sinMover ? 0 : 2300);
   };
@@ -45,7 +74,17 @@ export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => vo
     <div className={`bienvenida ${abierto ? 'abierto' : ''} ${quieto ? 'quieta' : ''}`}>
       <div className="nieve" aria-hidden="true">{COPOS.map((s, i) => <i key={i} style={s} />)}</div>
       <img className="abeto" src={abeto} alt="" /><img className="abeto derecha" src={abeto} alt="" />
+      {reproductor}
+      {abierto && <button type="button" className="musica" onClick={alternar}><Icono d={NOTA} t={22} />{suena ? 'Quitar música' : 'Poner música'}</button>}
       <main>
+        {ultimo ? (
+          <article className="carta">
+            <h1 ref={titulo} tabIndex={-1}>{PASOS[paso].titulo}</h1>
+            {CARTA.map((t) => <p key={t}>{t}</p>)}
+            <p className="despedida">Os quiere,</p>
+            <p className="firma">{FIRMA}</p>
+          </article>
+        ) : <>
         <div className="mensaje-regalo" key={paso}>
           <h1 ref={titulo} tabIndex={-1}>{PASOS[paso].titulo}</h1>
           <p>{PASOS[paso].texto}</p>
@@ -73,6 +112,7 @@ export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => vo
             </div>
           )}
         </div>
+        </>}
         <div className="mandos">
           {paso === 0 ? <Boton tipo="principal" className="grande" onClick={abrir} aria-disabled={abierto}>{abierto ? 'Abriendo…' : 'Abrir regalo'}</Boton> : (
             <>
