@@ -23,7 +23,7 @@ const CARTA = [
   'Feliz Navidad, y que el año nuevo venga lleno de color.'
 ];
 const FIRMA = 'Gabriel';
-const POSDATA = 'P. D.: ¿Podéis enviarle el libro a mi tía Urania? Y tía Alba, si puedes, cómpralo tú, que no pude hacer el envío exprés 😅';
+const POSDATA = 'P. D.: ¿Podéis enviarle el libro a mi tía Urania? Y tía Alba, si puedes, cómpralo tú, que no pude hacer el envío exprés 😅 Y los hombres también estáis invitados a participar.';
 const NOTA = 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z';
 
 /** Música de cajita: empieza al abrir el regalo (los móviles no dejan sonar nada antes de un toque). */
