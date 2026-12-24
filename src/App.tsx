@@ -1,0 +1,112 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ContextoClub, useCrearClub } from './aplicacion/useClub';
+import type { Ajustes } from './aplicacion/puertos';
+import { almacenClub, almacenPerfil } from './infraestructura/almacenNavegador';
+import { ejemplos } from './infraestructura/ejemplos';
+import { Boton, Icono } from './ui/atomos';
+import { DatosNavegador, EsteMes, FormPerfil, PantallaAjustes, PantallaPersona, PantallaSorteo, Perfiles, Subir } from './ui/pantallas';
+
+const NAV: [string, string, string][] = [
+  ['mes', 'Este mes', 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5'],
+  ['subir', 'Subir', 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z'],
+  ['sorteo', 'Sorteo', 'M3 5h18v14H3zM9 5v14M15 5v14M5 12h2M11 12h2M17 12h2'],
+  ['perfiles', 'Perfiles', 'M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2 20c.5-3.500 3-5 7-5s6.500 1.500 7 5M16 4.500a4 4 0 0 1 0 7M18.500 15.500c2 .7 3.200 2.200 3.500 4.500']
+];
+const TITULOS: Record<string, string> = { subir: 'Subir mi dibujo', sorteo: 'Sorteo del mes', perfiles: 'Perfiles', perfil: 'Mi perfil', ajustes: 'Letra y color', persona: 'Sus dibujos' };
+const RUTAS = ['mes', 'subir', 'sorteo', 'perfiles', 'perfil', 'ajustes'];
+
+// La pantalla va en el # de la dirección: así funciona el botón «atrás» del móvil.
+const rutaActual = () => {
+  const r = decodeURIComponent(location.hash.slice(1));
+  return RUTAS.includes(r) || r.startsWith('persona-') ? r : 'mes';
+};
+
+export default function App() {
+  const c = useCrearClub(almacenClub, almacenPerfil, ejemplos);
+  const [ruta, setRuta] = useState(rutaActual);
+  const [aviso, setAviso] = useState('');
+  const [ajustes, setAjustes] = useState<Ajustes>(almacenPerfil.ajustes);
+  const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const f = () => setRuta(rutaActual());
+    addEventListener('hashchange', f);
+    return () => removeEventListener('hashchange', f);
+  }, []);
+  useEffect(() => { main.current?.scrollTo(0, 0); }, [ruta]);
+  useLayoutEffect(() => {
+    const r = document.documentElement, oscuro = matchMedia('(prefers-color-scheme: dark)');
+    const aplicar = () => {
+      r.dataset.tema = ajustes.tema === 'auto' ? (oscuro.matches ? 'oscuro' : 'claro') : ajustes.tema;
+      r.dataset.letra = String(ajustes.letra);
+      r.dataset.contraste = ajustes.contraste ? 'si' : 'no';
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(r).getPropertyValue('--barra').trim());
+    };
+    aplicar();
+    almacenPerfil.ponerAjustes(ajustes);
+    oscuro.addEventListener('change', aplicar);
+    return () => oscuro.removeEventListener('change', aplicar);
+  }, [ajustes]);
+  useEffect(() => {
+    if (!aviso) return;
+    const id = setTimeout(() => setAviso(''), 8000);
+    return () => clearTimeout(id);
+  }, [aviso]);
+
+  const ir = useCallback((r: string) => { location.hash = r; }, []);
+  const { club, yo } = c;
+  if (!club) return <p className="cargando">Abriendo el club…</p>;
+
+  // Primera vez en este navegador: crear perfil. No se muestran los de las demás.
+  if (!yo) return (
+    <div className="marco">
+      {ruta === 'ajustes' ? (
+        <>
+          <header><h1>Letra y color</h1><Boton className="en-barra" onClick={() => ir('mes')}>Volver</Boton></header>
+          <main ref={main}><PantallaAjustes a={ajustes} onCambio={setAjustes} /></main>
+        </>
+      ) : (
+        <main className="entrada">
+          <div className="portada"><h1>Club de acuarelas</h1><p>Un dibujo al mes, pintado en familia.</p></div>
+          <div className="flor" aria-hidden="true" />
+          <div className="cuerpo">
+            <FormPerfil club={club} onGuardar={async (a, f) => { await c.guardarPerfil(a, f); ir('mes'); }} />
+            <p>Sin contraseña ni correo. Este móvil te recordará.</p>
+            <Boton tipo="texto" onClick={() => ir('ajustes')}>Cambiar la letra o el color</Boton>
+          </div>
+        </main>
+      )}
+    </div>
+  );
+
+  const base = ruta.startsWith('persona-') ? 'persona' : ruta;
+  const enSeccion = NAV.some(([id]) => id === base);
+  return (
+    <ContextoClub.Provider value={{ ...c, club, yo }}>
+      <div className="marco">
+        <header>
+          <h1>{base === 'mes' ? `Hola, ${yo.apodo}` : base === 'persona' && ruta === `persona-${yo.id}` ? 'Mis dibujos' : TITULOS[base]}</h1>
+          {enSeccion
+            ? <Boton className="en-barra" onClick={() => ir('ajustes')}>Aa Letra</Boton>
+            : <Boton className="en-barra" onClick={() => (base === 'persona' ? ir('perfiles') : history.length > 1 ? history.back() : ir('mes'))}>Volver</Boton>}
+        </header>
+        <main ref={main}>
+          <div role="status" className="avisos">{aviso && <p className="bien">{aviso}</p>}</div>
+          {c.errorGuardado && <p role="alert" className="error">No se ha podido guardar en este móvil. Puede que no quede espacio o que estés en modo privado.</p>}
+          {base === 'mes' && <EsteMes ir={ir} />}
+          {base === 'subir' && <Subir ir={ir} avisar={setAviso} />}
+          {base === 'sorteo' && <PantallaSorteo ir={ir} quieto={ajustes.quieto} />}
+          {base === 'perfiles' && <Perfiles ir={ir} />}
+          {base === 'persona' && <PantallaPersona key={ruta} id={ruta.slice(8)} ir={ir} />}
+          {base === 'perfil' && <FormPerfil club={club} yo={yo} onGuardar={async (a, f) => { await c.guardarPerfil(a, f); setAviso('Tu perfil está guardado.'); ir('perfiles'); }} />}
+          {base === 'ajustes' && <><PantallaAjustes a={ajustes} onCambio={setAjustes} /><DatosNavegador avisar={setAviso} /></>}
+        </main>
+        <nav aria-label="Secciones">
+          {NAV.map(([id, texto, d]) => (
+            <a key={id} href={`#${id}`} aria-current={base === id || (id === 'perfiles' && (base === 'persona' || base === 'perfil')) ? 'page' : undefined}><Icono d={d} t={28} />{texto}</a>
+          ))}
+        </nav>
+      </div>
+    </ContextoClub.Provider>
+  );
+}
