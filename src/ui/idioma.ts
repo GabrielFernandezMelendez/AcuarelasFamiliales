@@ -61,7 +61,11 @@ const EN = {
   'También debajo del dibujo. Escribe lo que quieras y pulsa «Enviar comentario». Puedes quitar los tuyos.': 'Also under the painting. Write whatever you like and press “Send comment”. You can remove your own.',
   '¡Qué azul más bonito!': 'What a lovely blue!', 'Gracias, me costó un montón': 'Thanks, it took me ages', 'El mío ha salido torcido 😅': 'Mine came out crooked 😅',
   'Mira los perfiles': 'Look at the profiles', 'En «Perfiles», toca un nombre para ver solo sus dibujos. En el tuyo puedes cambiar tu foto y tu apodo.': 'In “Profiles”, tap a name to see only their paintings. In yours you can change your photo and nickname.', 'Tú': 'You', 'Familia': 'Family',
-  'Ponla a tu gusto': 'Make it yours', 'En «Ajustes» puedes agrandar la letra, poner la pantalla oscura, cambiar el idioma y volver a ver este tutorial.': 'In “Settings” you can make the text bigger, use a dark screen, change the language and see this tutorial again.', 'Entendido': 'Got it'
+  'Ponla a tu gusto': 'Make it yours', 'En «Ajustes» puedes agrandar la letra, poner la pantalla oscura, cambiar el idioma y volver a ver este tutorial.': 'In “Settings” you can make the text bigger, use a dark screen, change the language and see this tutorial again.', 'Entendido': 'Got it',
+  'Instalar en el móvil': 'Install on your phone',
+  '¡Lista! Busca «Acuarelas» entre tus aplicaciones y ábrela desde ahí.': 'All set! Look for “Acuarelas” among your apps and open it from there.',
+  'En iPhone, abre esta web en Safari, pulsa el botón de compartir y elige «Añadir a pantalla de inicio».': 'On iPhone, open this site in Safari, tap the share button and choose “Add to Home Screen”.',
+  'Tu navegador no ofrece instalarla ahora. Mira si «Acuarelas» ya está entre tus aplicaciones. Si no, abre el menú ⋮ de Chrome y busca «Instalar» o «Añadir a pantalla de inicio».': 'Your browser is not offering to install it right now. Check whether “Acuarelas” is already among your apps. If not, open the ⋮ menu in Chrome and look for “Install” or “Add to Home screen”.'
 } as const;
 export type Texto = keyof typeof EN;
 

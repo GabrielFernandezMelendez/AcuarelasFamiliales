@@ -19,6 +19,10 @@
       r.dataset.letra = a.letra || 0;
       r.dataset.contraste = a.contraste ? 'si' : 'no';
     } catch (e) {}
+    // El aviso de «se puede instalar» puede llegar antes que la web: se guarda para el botón
+    addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); window.avisoInstalar = e; dispatchEvent(new Event('avisoinstalar'));
+    });
   </script>
 </head>
 <body>
