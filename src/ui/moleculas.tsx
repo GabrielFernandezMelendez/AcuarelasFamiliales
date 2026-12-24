@@ -50,27 +50,30 @@ export function crearGiro<T>(visibles: T[], candidatas: T[], ganadora: T, vuelta
   }
   const otras = candidatas.filter((x) => x !== ganadora);
   const otra = () => otras[Math.floor(Math.random() * otras.length)] ?? ganadora;
+  if (tira[tira.length - 1] === ganadora) tira[tira.length - 1] = otra(); // que no salga dos veces seguidas
   tira.push(ganadora, otra());
   return { tira, ms, clave: Date.now() };
 }
 
-/** Rodillo de tragaperras: una tira vertical que frena con la ganadora en el centro. */
-export function Rodillo<T>({ giro, alto, pintar }: { giro: Giro<T>; alto: number; pintar: (x: T) => ReactNode }) {
+/** Rodillo de tragaperras: una tira vertical que frena con la ganadora en el centro. El alto de cada cromo lo pone el CSS (--alto). */
+export function Rodillo<T>({ giro, pintar }: { giro: Giro<T>; pintar: (x: T) => ReactNode }) {
   const [enMarcha, setEnMarcha] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setEnMarcha(false);
     if (!giro.ms) return;
-    ref.current?.getBoundingClientRect(); // fija la posición de salida antes de animar
-    const id = setTimeout(() => setEnMarcha(true), 40);
+    const id = setTimeout(() => {
+      ref.current?.getBoundingClientRect(); // fija la posición de salida antes de animar
+      setEnMarcha(true);
+    }, 40);
     return () => clearTimeout(id);
   }, [giro]);
   const ultima = giro.tira.length - 2;
   const pos = !giro.ms || enMarcha ? ultima : 1;
   return (
-    <div className="rodillo" style={{ height: alto * 1.44 }}>
-      <div ref={ref} style={{ transform: `translateY(${alto * (0.22 - pos)}px)`, transition: enMarcha ? `transform ${giro.ms}ms cubic-bezier(.13,.62,.16,1)` : 'none' }}>
-        {giro.tira.map((x, i) => <div key={`${giro.clave}-${i}`} style={{ height: alto }} className="cromo">{pintar(x)}</div>)}
+    <div className="rodillo">
+      <div ref={ref} style={{ transform: `translateY(calc(var(--alto) * ${0.5 - pos}))`, transition: enMarcha ? `transform ${giro.ms}ms cubic-bezier(.13,.62,.16,1)` : 'none' }}>
+        {giro.tira.map((x, i) => <div key={`${giro.clave}-${i}`} className="cromo">{pintar(x)}</div>)}
       </div>
     </div>
   );

@@ -56,7 +56,7 @@ export function EsteMes({ ir }: { ir: Ir }) {
       ) : (
         <section className="tarjeta pie aviso-sorteo">
           <h2 className="titulo1">Falta sortear {nombreMes(mes)}</h2>
-          <p>Tira de la palanca para saber qué página pintamos.</p>
+          <p>Gira la ruleta para saber qué página pintamos.</p>
           <Boton tipo="principal" className="grande" onClick={() => ir('sorteo')}>Ir al sorteo</Boton>
         </section>
       )}
@@ -79,7 +79,7 @@ export function PantallaSorteo({ ir, quieto }: { ir: Ir; quieto: boolean }) {
     if (anterior) setAnterior(false);
     return (
       <>
-        <h2 className="titulo1">¿Qué pintamos en {nombreMes(mes)}?</h2>
+        <h2 className="oculto">¿Qué pintamos en {nombreMes(mes)}?</h2>
         <Tragaperras quieto={quieto} />
         <p>Las páginas que ya han salido no se repiten.</p>
       </>

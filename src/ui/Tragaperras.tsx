@@ -1,51 +1,62 @@
 import { useEffect, useRef, useState } from 'react';
-import { paginasLibres, type Persona } from '../dominio/club';
+import { nombreMes, paginasLibres, type Persona } from '../dominio/club';
 import { useClub } from '../aplicacion/useClub';
 import { fotoPagina } from '../infraestructura/paginasLibro';
-import { Boton, Cara } from './atomos';
+import { Boton, Cara, Hoja } from './atomos';
 import { crearGiro, Rodillo } from './moleculas';
 
 const azar = <T,>(l: T[]) => l[Math.floor(Math.random() * l.length)];
 const menosMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Dos rodillos: la página del mes y quién la enseña. Primero para uno y después el otro. */
+type Fase = 'espera' | 'pagina' | 'pagina-lista' | 'persona' | 'persona-lista';
+const GIRO_PAGINA = 4400, GIRO_PERSONA = 3800, PAUSA = 1700;
+
+/** Un rodillo grande con hojas que señalan el centro: primero sale la página y después a quién le toca. */
 export function Tragaperras({ quieto }: { quieto: boolean }) {
-  const { club, sortear } = useClub();
+  const { club, mes, sortear } = useClub();
   const paginas = paginasLibres(club), personas = club.personas;
-  const [girando, setGirando] = useState(false);
+  const [fase, setFase] = useState<Fase>('espera');
   const [rp, setRp] = useState(() => crearGiro<number>([], paginas, azar(paginas), 3, 0));
   const [rq, setRq] = useState(() => crearGiro<Persona>([], personas, azar(personas), 3, 0));
-  const reloj = useRef<number>(undefined);
-  useEffect(() => () => clearTimeout(reloj.current), []);
+  const [sale, setSale] = useState<{ pagina: number; persona: Persona }>();
+  const maquina = useRef<HTMLDivElement>(null);
+  const relojes = useRef<number[]>([]);
+  useEffect(() => () => relojes.current.forEach(clearTimeout), []);
 
   const girar = () => {
-    if (girando) return;
+    if (fase !== 'espera') return;
     const pagina = azar(paginas), persona = azar(personas);
     if (quieto || menosMovimiento()) { sortear(pagina, persona.id); return; }
-    setGirando(true);
-    setRp(crearGiro(rp.tira.slice(-3), paginas, pagina, 30, 4200));
-    setRq(crearGiro(rq.tira.slice(-3), personas, persona, 34, 6000));
-    reloj.current = window.setTimeout(() => sortear(pagina, persona.id), 7200);
+    maquina.current?.scrollIntoView({ block: 'nearest' });
+    let t = 0;
+    const luego = (ms: number, f: () => void) => { t += ms; relojes.current.push(window.setTimeout(f, t)); };
+    setSale({ pagina, persona });
+    setFase('pagina');
+    setRp(crearGiro(rp.tira.slice(-3), paginas, pagina, 30, GIRO_PAGINA));
+    luego(GIRO_PAGINA + 100, () => setFase('pagina-lista'));
+    luego(PAUSA, () => { setFase('persona'); setRq(crearGiro([], personas, persona, 24, GIRO_PERSONA)); });
+    luego(GIRO_PERSONA + 100, () => setFase('persona-lista'));
+    luego(PAUSA, () => sortear(pagina, persona.id));
   };
+
+  const dePersonas = fase.startsWith('persona');
+  const parado = fase.endsWith('lista');
+  const letrero = fase === 'pagina-lista' ? `¡Página ${sale?.pagina}!` : fase === 'persona-lista' ? `¡${sale?.persona.apodo}!` : dePersonas ? '¿A quién le toca?' : `Página de ${nombreMes(mes)}`;
 
   return (
     <>
-      <div className="maquina" aria-hidden="true">
-        <div className="luces">{Array.from({ length: 9 }, (_, i) => <i key={i} className={girando ? 'on' : ''} style={{ animationDelay: `${(i % 3) * 0.18}s` }} />)}</div>
-        <div className="ventanas">
-          <div>
-            <div className="rotulo">Página</div>
-            <Rodillo giro={rp} alto={170} pintar={(n) => <><img src={fotoPagina(n)} alt="" /><b>{n}</b></>} />
-          </div>
-          <div>
-            <div className="rotulo">Le toca a</div>
-            <Rodillo giro={rq} alto={170} pintar={(p) => <span className="ficha"><Cara p={p} t={84} /><em>{p.apodo}</em></span>} />
-          </div>
+      <div ref={maquina} className={`maquina ${fase !== 'espera' && !parado ? 'gira' : ''} ${parado ? 'premio' : ''}`}>
+        <div className="franjas" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+        <p className="letrero" role="status">{letrero}</p>
+        <div className="linea" aria-hidden="true">
+          <Hoja />
+          {dePersonas
+            ? <Rodillo key="personas" giro={rq} pintar={(p) => <span className="ficha"><Cara p={p} t={92} /><em>{p.apodo}</em></span>} />
+            : <Rodillo key="paginas" giro={rp} pintar={(n) => <><img src={fotoPagina(n)} alt="" /><b>{n}</b></>} />}
+          <Hoja espejo />
         </div>
-        <div className={`palanca ${girando ? 'baja' : ''}`}><i /></div>
       </div>
-      <Boton tipo="principal" className="grande" onClick={girar} aria-disabled={girando}>{girando ? 'Girando…' : 'Tirar de la palanca'}</Boton>
-      <p className="oculto" role="status">{girando ? 'Los rodillos están girando.' : ''}</p>
+      <Boton tipo="principal" className="grande" onClick={girar} aria-disabled={fase !== 'espera'}>{fase === 'espera' ? 'Girar' : 'Girando…'}</Boton>
     </>
   );
 }

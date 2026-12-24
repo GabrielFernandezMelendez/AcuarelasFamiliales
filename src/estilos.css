@@ -95,28 +95,34 @@ nav a[aria-current] { background: var(--activo); color: var(--activo-tinta) }
 .opcion small { flex: none; font-size: 17px }
 .letra-0 { font-size: 19px } .letra-1 { font-size: 23px } .letra-2 { font-size: 27px }
 
-/* Tragaperras */
-.maquina { position: relative; margin-right: 34px; padding: 12px 14px 18px; border-radius: 26px 26px 18px 18px; background: #432e86; border: 4px solid #ffc53d; box-shadow: 0 8px 0 #2a1b5c }
-.luces { display: flex; justify-content: space-around; padding: 0 6px 10px }
-.luces i { width: 11px; height: 11px; border-radius: 50%; background: #ffc53d }
-.luces i.on { animation: luz .54s steps(1) infinite }
-@keyframes luz { 50% { background: #7a63c4 } }
-.ventanas { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px }
-.rotulo { color: #fff; font-weight: 700; font-size: min(1em, 22px); line-height: 1.2; text-align: center; padding-bottom: 8px; white-space: nowrap }
-.rodillo { position: relative; overflow: hidden; border-radius: 12px; background: #fbfaf6; border: 3px solid #2a1b5c }
+/* Tragaperras: un rodillo con marco dorado; arriba y abajo asoman las vecinas, apagadas */
+.maquina { --alto: clamp(84px, calc((100vh - 460px) / 2), 185px); --alto: clamp(84px, calc((100dvh - 460px) / 2), 185px); position: relative; overflow: hidden; padding: 0 0 20px; border-radius: 18px; background: #1b1238; border: 4px solid #6a51b8; color: #fff }
+[data-contraste=si] .maquina { border-color: #fff }
+.franjas i { display: block; height: 5px }
+.franjas i:nth-child(1) { background: #e8705c } .franjas i:nth-child(2) { background: #ffc53d } .franjas i:nth-child(3) { background: #7cc08f }
+.franjas i:nth-child(4) { background: #6f8be0 } .franjas i:nth-child(5) { background: #a57fe0 }
+.letrero { min-height: 2.5em; padding: 10px 14px 8px; display: flex; align-items: center; justify-content: center; font: 700 1.3em/1.1 'Averia Serif Libre', Georgia, serif; text-align: center }
+.premio .letrero { color: #ffc53d }
+.linea { display: grid; grid-template-columns: minmax(48px, 1fr) minmax(0, 210px) minmax(48px, 1fr); align-items: center; gap: 6px; padding: 0 6px }
+.hoja { width: 100%; max-width: 64px; justify-self: end }
+.hoja.espejo { justify-self: start; transform: scaleX(-1) }
+.gira .hoja { animation: brisa .5s ease-in-out infinite alternate }
+.gira .hoja.espejo { animation-name: brisa-espejo }
+@keyframes brisa { from { transform: rotate(-9deg) } to { transform: rotate(9deg) } }
+@keyframes brisa-espejo { from { transform: scaleX(-1) rotate(-9deg) } to { transform: scaleX(-1) rotate(9deg) } }
+.rodillo { position: relative; width: 100%; height: calc(var(--alto) * 2 + 10px); overflow: hidden; background: #0d0820; border: 5px solid #ffc53d; border-radius: 10px }
 .rodillo > div { will-change: transform }
-/* Sombra arriba y abajo: el rodillo parece un cilindro */
-.rodillo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#1b1238e0, #1b123855 13%, #1b123800 24%, #1b123800 76%, #1b123855 87%, #1b1238e0) }
-.cromo { position: relative; padding: 5px; color: #231a3d; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid #d9d0ee }
+/* Oscurece las vecinas y marca la línea central */
+.rodillo::before, .rodillo::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; height: calc(var(--alto) * .5) }
+.rodillo::before { top: 0; background: linear-gradient(#0d0820f2, #0d082099); border-bottom: 5px solid #8f6fe0 }
+.rodillo::after { bottom: 0; background: linear-gradient(#0d082099, #0d0820f2); border-top: 5px solid #8f6fe0 }
+.premio .rodillo::before, .premio .rodillo::after { border-color: #ffc53d }
+.cromo { position: relative; height: var(--alto); background: #fbfaf6; color: #231a3d; display: flex; align-items: center; justify-content: center; border-block: 2px solid #0d0820 }
 .cromo > img { width: 100%; height: 100%; object-fit: cover; object-position: center 22% }
-.cromo b { position: absolute; right: 8px; bottom: 8px; min-width: 52px; padding: 4px 8px; border-radius: 12px; background: #ffc53d; color: #1f1638; font: 700 32px/1.1 'Averia Serif Libre', Georgia, serif; text-align: center }
-.ficha { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px }
-.ficha em { max-width: 100%; font-style: normal; font-weight: 700; font-size: 18px; line-height: 1.15; text-align: center; overflow-wrap: anywhere }
-.palanca { position: absolute; right: -32px; top: 38%; width: 24px; height: 110px; border-radius: 0 12px 12px 0; background: linear-gradient(#ffc53d, #ffc53d) 0 100% / 100% 34px no-repeat }
-.palanca::before { content: ''; position: absolute; left: 8px; bottom: 18px; width: 9px; height: 100px; border-radius: 5px; background: #a89bd0; transform-origin: 50% 100%; transition: transform .3s }
-.palanca i { position: absolute; left: -2px; top: -22px; width: 30px; height: 30px; border-radius: 50%; background: #e2453c; transition: transform .3s }
-.palanca.baja::before { transform: scaleY(-.75) }
-.palanca.baja i { transform: translateY(172px) }
+.cromo b { position: absolute; right: 8px; bottom: 12px; min-width: 56px; padding: 4px 8px; border-radius: 12px; background: #ffc53d; color: #1f1638; font: 700 36px/1.1 'Averia Serif Libre', Georgia, serif; text-align: center }
+.ficha { width: 100%; padding: 0 6px; display: flex; flex-direction: column; align-items: center; gap: 6px }
+.ficha .cara { max-height: calc(var(--alto) - 56px); max-width: calc(var(--alto) - 56px) }
+.ficha em { max-width: 100%; font-style: normal; font-weight: 700; font-size: 21px; line-height: 1.15; text-align: center; overflow-wrap: anywhere }
 
 .resultado { background: var(--barra); color: #fff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; animation: llegar .45s }
 [data-contraste=si] .resultado { border: 2px solid var(--borde) }
