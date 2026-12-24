@@ -6,5 +6,4 @@ const numerar = (m: Record<string, string>) =>
 const reales = numerar(import.meta.glob<string>('../assets/paginas/*.{jpg,jpeg,png,webp}', { eager: true, query: '?url', import: 'default' }));
 const ejemplo = numerar(import.meta.glob<string>('../assets/paginas-ejemplo/*.jpg', { eager: true, query: '?url', import: 'default' }));
 
-export const tieneFotoReal = (n: number) => reales.has(n);
 export const fotoPagina = (n: number) => reales.get(n) ?? ejemplo.get(n) ?? '';

@@ -1,4 +1,4 @@
-import type { Club } from '../dominio/club';
+import { paginaDe, type Club, type Dibujo } from '../dominio/club';
 import { ajustesIniciales, type AlmacenClub, type AlmacenPerfil } from '../aplicacion/puertos';
 
 // Las listas (con las fotos dentro) van a IndexedDB: localStorage se llena con unas pocas fotos.
@@ -19,13 +19,29 @@ async function operar<T>(modo: IDBTransactionMode, f: (s: IDBObjectStore) => IDB
   } finally { bd.close(); }
 }
 
+// La primera versión guardaba tres reacciones fijas y un sorteo distinto en cada móvil.
+type Antiguo = { personas: Club['personas']; dibujos: (Omit<Dibujo, 'reacciones'> & { reacciones: Record<string, string[]> })[] };
+const EMOJI: Record<string, string> = { encanta: '❤️', bravo: '👏', colores: '🎨' };
+const actualizar = (v: Antiguo): Club => ({
+  personas: v.personas, girados: [],
+  dibujos: v.dibujos.map((d) => ({
+    ...d, pagina: d.ejemplo ? d.pagina : paginaDe(d.mes),
+    reacciones: Object.fromEntries(Object.entries(d.reacciones).flatMap(([r, ids]) => ids.map((id) => [id, EMOJI[r] ?? '❤️'])))
+  }))
+});
+
 export const almacenClub: AlmacenClub = {
-  leer: async () => (await operar<Club | undefined>('readonly', (s) => s.get('datos'))) ?? null,
+  leer: async () => {
+    const c = await operar<Club | undefined>('readonly', (s) => s.get('club-2'));
+    if (c) return c;
+    const v = await operar<Antiguo | undefined>('readonly', (s) => s.get('datos'));
+    return v ? actualizar(v) : null;
+  },
   guardar: async (c) => {
-    await operar('readwrite', (s) => s.put(c, 'datos'));
+    await operar('readwrite', (s) => s.put(c, 'club-2'));
     void navigator.storage?.persist?.(); // pide que el navegador no lo borre al hacer limpieza
   },
-  borrar: async () => { await operar('readwrite', (s) => s.delete('datos')); }
+  borrar: async () => { await operar('readwrite', (s) => s.clear()); }
 };
 
 const leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };

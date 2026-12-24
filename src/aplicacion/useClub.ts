@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as D from '../dominio/club';
-import type { AlmacenClub } from './puertos';
-import type { AlmacenPerfil } from './puertos';
+import type { AlmacenClub, AlmacenPerfil } from './puertos';
 
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -11,7 +10,7 @@ export function useCrearClub(almacen: AlmacenClub, perfil: AlmacenPerfil, ejempl
   const [miId, setMiId] = useState(perfil.miId());
   const [errorGuardado, setErrorGuardado] = useState(false);
   const actual = useRef<D.Club>(D.clubVacio());
-  const mes = D.mesDe(new Date());
+  const mes = D.sorteoDeFecha(new Date());
 
   useEffect(() => {
     almacen.leer().catch(() => null).then((c) => { actual.current = c ?? ejemplos(mes); setClub(actual.current); });
@@ -32,15 +31,13 @@ export function useCrearClub(almacen: AlmacenClub, perfil: AlmacenPerfil, ejempl
       await cambiar((c) => D.guardarPersona(c, { id, apodo: apodo.trim(), foto }));
       perfil.ponerMiId(id); setMiId(id);
     },
-    publicar: async (s: D.Sorteo, imagen: string, texto: string) => {
+    publicar: async (imagen: string, texto: string) => {
       if (!yo) return;
-      await cambiar((c) => D.publicarDibujo(c, { id: nuevoId(), personaId: yo.id, mes: s.mes, pagina: s.pagina, imagen, texto: texto.trim(), reacciones: D.sinReacciones() }));
+      await cambiar((c) => D.publicarDibujo(c, { id: nuevoId(), personaId: yo.id, mes, pagina: D.paginaDe(mes), imagen, texto: texto.trim(), reacciones: {} }));
     },
     quitar: (id: string) => yo && cambiar((c) => D.quitarDibujo(c, id, yo.id)),
-    reaccionar: (id: string, r: D.Reaccion) => yo && cambiar((c) => D.reaccionar(c, id, r, yo.id)),
-    sortear: (pagina: number, personaId: string) => cambiar((c) => D.guardarSorteo(c, { mes, pagina, personaId })),
-    repetirSorteo: () => cambiar((c) => D.borrarSorteo(c, mes)),
-    ponerFotoPagina: (foto: string) => yo && cambiar((c) => D.ponerFotoPagina(c, mes, foto, yo.id)),
+    reaccionar: (id: string, emoji: string) => yo && cambiar((c) => D.reaccionar(c, id, emoji, yo.id)),
+    girar: () => cambiar((c) => D.girar(c, mes)),
     quitarEjemplos: () => cambiar(D.quitarEjemplos),
     empezarDeCero: async () => {
       await almacen.borrar().catch(() => undefined);

@@ -15,9 +15,15 @@ Guarda las fotos en `src/assets/paginas/` con el número de hoja: `01.jpg`, `02.
 Mientras falte alguna, el sorteo enseña un dibujo de ejemplo con ese número.
 El repositorio es público, así que esas fotos también lo serán.
 
+## El sorteo
+
+A todas les sale la misma página porque la decide el calendario: `ORDEN_PAGINAS` (`src/dominio/club.ts`) es un orden
+sorteado una sola vez, y cada mes toca la siguiente. La ruleta solo la descubre. No cambies ese orden con el club en marcha.
+El sorteo de diciembre de 2026 dura hasta el 1 de febrero de 2027 (`SIGUE_CON`); después, uno cada mes.
+
 ## Dónde se guardan los datos
 
-En tres listas (`personas`, `dibujos` y `sorteos`) dentro del navegador de cada persona, sin servidor.
+En listas (`personas`, `dibujos` y `girados`) dentro del navegador de cada persona, sin servidor.
 Por eso **lo que se publica en un móvil no aparece en los demás**. Para compartirlo hace falta otro
 adaptador de `AlmacenClub` (`src/aplicacion/puertos.ts`); el resto de la web no cambia.
 

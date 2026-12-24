@@ -4,16 +4,24 @@ export const TOTAL_PAGINAS = 20;
 export const MAX_APODO = 14;
 
 export interface Persona { id: string; apodo: string; foto?: string; ejemplo?: boolean }
-export type Reaccion = 'encanta' | 'bravo' | 'colores';
 export interface Dibujo {
   id: string; personaId: string; mes: string; pagina: number; imagen: string; texto: string;
-  reacciones: Record<Reaccion, string[]>; ejemplo?: boolean;
+  reacciones: Record<string, string>; ejemplo?: boolean; // persona -> emoji (una por persona)
 }
-export interface Sorteo { mes: string; pagina: number; personaId: string; foto?: string; ejemplo?: boolean }
-export interface Club { personas: Persona[]; dibujos: Dibujo[]; sorteos: Sorteo[] }
+/** girados: meses cuya ruleta ya se ha girado en este navegador. */
+export interface Club { personas: Persona[]; dibujos: Dibujo[]; girados: string[] }
 
-export const clubVacio = (): Club => ({ personas: [], dibujos: [], sorteos: [] });
-export const sinReacciones = (): Dibujo['reacciones'] => ({ encanta: [], bravo: [], colores: [] });
+export const clubVacio = (): Club => ({ personas: [], dibujos: [], girados: [] });
+
+/**
+ * Orden en el que salen las páginas. Se sorteó una sola vez y va dentro de la web, así
+ * a todas les toca la misma sin necesidad de servidor. No cambiarlo con el club en marcha:
+ * quien ya haya girado vería otra página.
+ */
+export const ORDEN_PAGINAS = [7, 18, 4, 8, 3, 9, 13, 1, 6, 17, 15, 14, 10, 20, 12, 19, 16, 5, 11, 2];
+export const PRIMER_MES = '2026-12';
+/** Meses que siguen con el dibujo de otro. Excepción: el de diciembre de 2026 dura hasta el 1 de febrero. */
+const SIGUE_CON: Record<string, string> = { '2027-01': '2026-12' };
 
 // Meses en formato AAAA-MM: se ordenan como texto
 export const mesDe = (f: Date) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`;
@@ -21,21 +29,34 @@ export const mesAnterior = (mes: string, n = 1) => {
   const [a, m] = mes.split('-').map(Number);
   return mesDe(new Date(a, m - 1 - n, 1));
 };
-export const nombreMes = (mes: string) => {
+const soloMes = (mes: string) => {
   const [a, m] = mes.split('-').map(Number);
   return new Date(a, m - 1, 1).toLocaleDateString('es-ES', { month: 'long' });
 };
+const mesSiguiente = (mes: string) => mesAnterior(mes, -1);
 
-export const sorteoDe = (c: Club, mes: string) => c.sorteos.find((s) => s.mes === mes);
+/** Mes del sorteo que manda en una fecha (enero de 2027 sigue con el de diciembre). */
+export const sorteoDeFecha = (f: Date) => SIGUE_CON[mesDe(f)] ?? mesDe(f);
+/** Nombre para enseñar: «marzo», o «diciembre y enero» si dura dos meses. */
+export const nombreMes = (mes: string) =>
+  [mes, ...Object.keys(SIGUE_CON).filter((m) => SIGUE_CON[m] === mes)].map(soloMes).join(' y ');
+/** Primer mes con sorteo nuevo después de este. */
+export function proximoSorteo(mes: string): string {
+  let m = mesSiguiente(mes);
+  while (SIGUE_CON[m]) m = mesSiguiente(m);
+  return m;
+}
+export const fechaProximo = (mes: string) => `1 de ${soloMes(proximoSorteo(mes))}`;
+
+/** Página que toca en un mes: depende solo del calendario, nunca del móvil ni del azar. */
+export function paginaDe(mes: string): number {
+  let n = 0;
+  for (let m = PRIMER_MES; m < mes; m = proximoSorteo(m)) n++;
+  return ORDEN_PAGINAS[n % ORDEN_PAGINAS.length];
+}
+
 export const personaDe = (c: Club, id: string) => c.personas.find((p) => p.id === id);
 export const dibujosDe = (c: Club, personaId: string) => c.dibujos.filter((d) => d.personaId === personaId);
-
-/** Páginas que aún no han salido. Si ya salieron todas, se vuelve a empezar. */
-export function paginasLibres(c: Club): number[] {
-  const todas = Array.from({ length: TOTAL_PAGINAS }, (_, i) => i + 1);
-  const libres = todas.filter((n) => !c.sorteos.some((s) => s.pagina === n));
-  return libres.length ? libres : todas;
-}
 
 export function errorApodo(c: Club, apodo: string, miId?: string): string | null {
   const n = apodo.trim().toLocaleLowerCase('es');
@@ -54,31 +75,36 @@ export const publicarDibujo = (c: Club, d: Dibujo): Club => ({ ...c, dibujos: [d
 export const quitarDibujo = (c: Club, id: string, personaId: string): Club =>
   ({ ...c, dibujos: c.dibujos.filter((d) => !(d.id === id && d.personaId === personaId)) });
 
-export function reaccionar(c: Club, id: string, r: Reaccion, personaId: string): Club {
+/** Una reacción por persona: repetir el mismo emoji lo quita y elegir otro lo cambia. */
+export function reaccionar(c: Club, id: string, emoji: string, personaId: string): Club {
   return { ...c, dibujos: c.dibujos.map((d) => {
     if (d.id !== id) return d;
-    const ya = d.reacciones[r].includes(personaId);
-    return { ...d, reacciones: { ...d.reacciones, [r]: ya ? d.reacciones[r].filter((x) => x !== personaId) : [...d.reacciones[r], personaId] } };
+    const { [personaId]: antes, ...resto } = d.reacciones;
+    return { ...d, reacciones: antes === emoji ? resto : { ...resto, [personaId]: emoji } };
   }) };
 }
+/** Emojis de un dibujo con cuántas personas los han puesto, de más a menos. */
+export function recuento(d: Dibujo): [string, number][] {
+  const m = new Map<string, number>();
+  for (const e of Object.values(d.reacciones)) m.set(e, (m.get(e) ?? 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
+/** Primer emoji de un texto, entero aunque lleve tono de piel o sea una bandera. */
+export function primerEmoji(texto: string): string | null {
+  for (const { segment } of new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(texto))
+    if (/\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|\u20e3/u.test(segment)) return segment;
+  return null;
+}
 
-/** Un solo sorteo por mes: si ya existe, manda el primero. */
-export const guardarSorteo = (c: Club, s: Sorteo): Club => (sorteoDe(c, s.mes) ? c : { ...c, sorteos: [...c.sorteos, s] });
-export const borrarSorteo = (c: Club, mes: string): Club => ({ ...c, sorteos: c.sorteos.filter((s) => s.mes !== mes) });
-
-/** La foto de la página solo la pone quien ha salido en el sorteo. */
-export const ponerFotoPagina = (c: Club, mes: string, foto: string, personaId: string): Club =>
-  ({ ...c, sorteos: c.sorteos.map((s) => (s.mes === mes && s.personaId === personaId ? { ...s, foto } : s)) });
+export const girar = (c: Club, mes: string): Club => (c.girados.includes(mes) ? c : { ...c, girados: [...c.girados, mes] });
 
 export const hayEjemplos = (c: Club) => c.personas.some((p) => p.ejemplo);
 export function quitarEjemplos(c: Club): Club {
   const fuera = new Set(c.personas.filter((p) => p.ejemplo).map((p) => p.id));
-  const limpia = (l: string[]) => l.filter((x) => !fuera.has(x));
   return {
+    ...c,
     personas: c.personas.filter((p) => !p.ejemplo),
-    sorteos: c.sorteos.filter((s) => !s.ejemplo && !fuera.has(s.personaId)),
-    dibujos: c.dibujos.filter((d) => !d.ejemplo).map((d) => ({
-      ...d, reacciones: { encanta: limpia(d.reacciones.encanta), bravo: limpia(d.reacciones.bravo), colores: limpia(d.reacciones.colores) }
-    }))
+    dibujos: c.dibujos.filter((d) => !d.ejemplo)
+      .map((d) => ({ ...d, reacciones: Object.fromEntries(Object.entries(d.reacciones).filter(([id]) => !fuera.has(id))) }))
   };
 }

@@ -1,18 +1,50 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { nombreMes, personaDe, type Dibujo, type Reaccion } from '../dominio/club';
+import { nombreMes, personaDe, primerEmoji, recuento, type Dibujo } from '../dominio/club';
 import { useClub } from '../aplicacion/useClub';
 import { BotonConfirmar, Cara, Icono } from './atomos';
 
 export const mayus = (t: string) => t.charAt(0).toLocaleUpperCase('es') + t.slice(1);
 
-const REACCIONES: [Reaccion, string, string][] = [
-  ['encanta', 'Me encanta', 'M12 20.5C5 15.5 3 12 3 8.6A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 9 1.8c0 3.4-2 6.9-9 11.9z'],
-  ['bravo', 'Bravo', 'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z'],
-  ['colores', 'Qué colores', 'M12 3c4 5 6.5 8 6.500 11.300a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z']
+const EMOJIS: [string, string][] = [
+  ['❤️', 'Corazón'], ['😍', 'Enamorada'], ['👏', 'Aplauso'], ['🌸', 'Flor'], ['🎨', 'Paleta de pintura'], ['😂', 'Risa'],
+  ['😮', 'Sorpresa'], ['🥰', 'Cariño'], ['💪', 'Fuerza'], ['👍', 'Me gusta'], ['🌟', 'Estrella'], ['😘', 'Beso']
 ];
+const CARITA = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 14.5c1.8 2.2 5.2 2.2 7 0M9 9.5v.5M15 9.5v.5';
+
+/** Reacciones con los emojis del móvil: doce a mano y, si quieren otro, el teclado. */
+function Reacciones({ d }: { d: Dibujo }) {
+  const { yo, reaccionar } = useClub();
+  const [abierto, setAbierto] = useState(false), [error, setError] = useState(false);
+  const mio = d.reacciones[yo.id];
+  const elegir = (e: string) => { reaccionar(d.id, e); setAbierto(false); setError(false); };
+  const personas = (n: number) => `${n} ${n === 1 ? 'persona' : 'personas'}`;
+  return (
+    <>
+      <div className="fila">
+        {recuento(d).map(([e, n]) => (
+          <button key={e} type="button" className="reaccion" aria-pressed={mio === e} aria-label={`${e}, ${personas(n)}`} onClick={() => elegir(e)}><span className="emoji">{e}</span>{n}</button>
+        ))}
+        <button type="button" className="reaccion" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}><Icono d={CARITA} />{mio ? 'Cambiar' : 'Reaccionar'}</button>
+      </div>
+      {abierto && (
+        <div className="emojis" role="group" aria-label="Elige un emoji">
+          <div className="rejilla">
+            {EMOJIS.map(([e, nombre]) => <button key={e} type="button" className="emoji" aria-label={nombre} aria-pressed={mio === e} onClick={() => elegir(e)}>{e}</button>)}
+          </div>
+          <label htmlFor={`emoji-${d.id}`}>O pon otro con tu teclado</label>
+          <input id={`emoji-${d.id}`} className="campo" type="text" autoComplete="off" value="" onChange={(ev) => {
+            const e = primerEmoji(ev.target.value);
+            if (e) elegir(e); else setError(true);
+          }} />
+          {error && <p role="alert" className="error">Eso no es un emoji. Búscalo con la tecla de la carita.</p>}
+        </div>
+      )}
+    </>
+  );
+}
 
 export function TarjetaDibujo({ d, conMes }: { d: Dibujo; conMes?: boolean }) {
-  const { club, yo, reaccionar, quitar } = useClub();
+  const { club, yo, quitar } = useClub();
   const p = personaDe(club, d.personaId);
   if (!p) return null;
   return (
@@ -23,16 +55,7 @@ export function TarjetaDibujo({ d, conMes }: { d: Dibujo; conMes?: boolean }) {
       <img className="dibujo" src={d.imagen} alt={`Dibujo de ${p.apodo}, página ${d.pagina}`} loading="lazy" />
       <div className="pie">
         {d.texto && <p className="comentario">{d.texto}</p>}
-        <div className="fila">
-          {REACCIONES.map(([r, texto, icono]) => {
-            const n = d.reacciones[r].length, on = d.reacciones[r].includes(yo.id);
-            return (
-              <button key={r} type="button" className="reaccion" aria-pressed={on} onClick={() => reaccionar(d.id, r)}>
-                <Icono d={icono} t={22} relleno={on ? 'currentColor' : 'none'} />{texto}{n > 0 && <span>{n}</span>}
-              </button>
-            );
-          })}
-        </div>
+        <Reacciones d={d} />
         {d.personaId === yo.id && <BotonConfirmar texto="Quitar mi dibujo" pregunta="¿Quitar este dibujo?" si="Sí, quitarlo" onSi={() => quitar(d.id)} />}
       </div>
     </article>

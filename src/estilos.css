@@ -49,8 +49,8 @@ nav a[aria-current] { background: var(--activo); color: var(--activo-tinta) }
 .boton.principal { background: var(--sol); border-color: var(--sol); color: #1f1638 }
 [data-contraste=si] .boton.principal { border-color: var(--borde) }
 .boton.grande { font-size: 1.1em; min-height: 64px }
-.boton.texto { width: auto; border: 0; background: none; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; justify-content: flex-start; text-align: left }
-.boton.en-barra { flex: none; width: auto; min-height: 48px; padding: 4px 14px; border-color: #fff; background: none; color: #fff; white-space: nowrap }
+.boton.texto { width: auto; border: 0; background: none; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; justify-content: flex-start; text-align: left; gap: 8px }
+.boton.en-barra { flex: none; width: auto; min-height: 48px; padding: 4px 14px; border-color: #fff; background: none; color: #fff; white-space: nowrap; gap: 8px }
 .boton.peligro { background: var(--error); border-color: var(--error); color: var(--fondo) }
 .boton[aria-disabled=true] { opacity: .75; cursor: progress }
 .fila .boton { flex: 1 1 130px; width: auto }
@@ -83,6 +83,11 @@ nav a[aria-current] { background: var(--activo); color: var(--activo-tinta) }
 .previa { border-radius: 18px; border: 2px solid var(--linea) }
 .comentario { font-size: 1.05em; white-space: pre-line }
 .reaccion { min-height: 50px; padding: 6px 14px; border-radius: 25px; border: 2px solid var(--linea); background: none; font-weight: 700; display: inline-flex; align-items: center; gap: 8px }
+.emoji { font: 1.35em/1 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif }
+.emojis { border: 2px solid var(--linea); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px }
+.rejilla .emoji { min-height: 56px; padding: 0; font-size: 32px; border: 2px solid transparent; border-radius: 14px; background: var(--fondo) }
+.rejilla .emoji[aria-pressed=true] { border-color: var(--activo); background: var(--elegido) }
 .reaccion[aria-pressed=true] { background: var(--activo); border-color: var(--activo); color: var(--activo-tinta) }
 .persona { width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--linea); background: var(--tarjeta); display: flex; align-items: center; gap: 16px }
 .persona > span:last-child { display: flex; flex-direction: column; overflow-wrap: anywhere }
@@ -95,39 +100,32 @@ nav a[aria-current] { background: var(--activo); color: var(--activo-tinta) }
 .opcion small { flex: none; font-size: 17px }
 .letra-0 { font-size: 19px } .letra-1 { font-size: 23px } .letra-2 { font-size: 27px }
 
-/* Tragaperras: un rodillo con marco dorado; arriba y abajo asoman las vecinas, apagadas */
-.maquina { --alto: clamp(84px, calc((100vh - 460px) / 2), 185px); --alto: clamp(84px, calc((100dvh - 460px) / 2), 185px); position: relative; overflow: hidden; padding: 0 0 20px; border-radius: 18px; background: #1b1238; border: 4px solid #6a51b8; color: #fff }
-[data-contraste=si] .maquina { border-color: #fff }
-.franjas i { display: block; height: 5px }
-.franjas i:nth-child(1) { background: #e8705c } .franjas i:nth-child(2) { background: #ffc53d } .franjas i:nth-child(3) { background: #7cc08f }
-.franjas i:nth-child(4) { background: #6f8be0 } .franjas i:nth-child(5) { background: #a57fe0 }
-.letrero { min-height: 2.5em; padding: 10px 14px 8px; display: flex; align-items: center; justify-content: center; font: 700 1.3em/1.1 'Averia Serif Libre', Georgia, serif; text-align: center }
-.premio .letrero { color: #ffc53d }
-.linea { display: grid; grid-template-columns: minmax(48px, 1fr) minmax(0, 210px) minmax(48px, 1fr); align-items: center; gap: 6px; padding: 0 6px }
-.hoja { width: 100%; max-width: 64px; justify-self: end }
+/* Tragaperras: una hoja de papel con aguadas; la página elegida nítida y las vecinas veladas */
+.maquina { --alto: clamp(84px, calc((100vh - 460px) / 2), 185px); --alto: clamp(84px, calc((100dvh - 460px) / 2), 185px); position: relative; overflow: hidden; padding: 6px 0 24px; border-radius: 18px; background: #fbfaf6 url('./assets/acuarela/papel.jpg') center / 100% 100%; border: 2px solid var(--linea); color: #231a3d }
+[data-contraste=si] .maquina { background: #fff; border: 3px solid var(--borde) }
+.letrero { min-height: 3.2em; text-wrap: balance; padding: 10px 14px 8px; display: flex; align-items: center; justify-content: center; font: 700 1.35em/1.1 'Averia Serif Libre', Georgia, serif; text-align: center }
+.linea { display: grid; grid-template-columns: minmax(52px, 1fr) minmax(0, 200px) minmax(52px, 1fr); align-items: center; gap: 4px; padding: 0 4px }
+.hoja { width: 100%; max-width: 86px; justify-self: end }
 .hoja.espejo { justify-self: start; transform: scaleX(-1) }
 .gira .hoja { animation: brisa .5s ease-in-out infinite alternate }
 .gira .hoja.espejo { animation-name: brisa-espejo }
 @keyframes brisa { from { transform: rotate(-9deg) } to { transform: rotate(9deg) } }
 @keyframes brisa-espejo { from { transform: scaleX(-1) rotate(-9deg) } to { transform: scaleX(-1) rotate(9deg) } }
-.rodillo { position: relative; width: 100%; height: calc(var(--alto) * 2 + 10px); overflow: hidden; background: #0d0820; border: 5px solid #ffc53d; border-radius: 10px }
+/* Marco irregular, como trazado a pincel */
+.rodillo { position: relative; width: 100%; height: calc(var(--alto) * 2 + 10px); overflow: hidden; background: #fbfaf6; border: 5px solid #6f50b8; border-radius: 26px 16px 28px 14px / 16px 28px 14px 24px }
 .rodillo > div { will-change: transform }
-/* Oscurece las vecinas y marca la línea central */
+/* Vela las vecinas con papel y marca la línea central */
 .rodillo::before, .rodillo::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; height: calc(var(--alto) * .5) }
-.rodillo::before { top: 0; background: linear-gradient(#0d0820f2, #0d082099); border-bottom: 5px solid #8f6fe0 }
-.rodillo::after { bottom: 0; background: linear-gradient(#0d082099, #0d0820f2); border-top: 5px solid #8f6fe0 }
-.premio .rodillo::before, .premio .rodillo::after { border-color: #ffc53d }
-.cromo { position: relative; height: var(--alto); background: #fbfaf6; color: #231a3d; display: flex; align-items: center; justify-content: center; border-block: 2px solid #0d0820 }
+.rodillo::before { top: 0; background: linear-gradient(#e4d9f6f5, #ece5f8b8); border-bottom: 4px solid #b79fe3 }
+.rodillo::after { bottom: 0; background: linear-gradient(#ece5f8b8, #e4d9f6f5); border-top: 4px solid #b79fe3 }
+.premio .rodillo::before, .premio .rodillo::after { border-color: #6f50b8 }
+.cromo { position: relative; height: var(--alto); background: #fbfaf6; color: #231a3d; display: flex; align-items: center; justify-content: center }
 .cromo > img { width: 100%; height: 100%; object-fit: cover; object-position: center 22% }
-.cromo b { position: absolute; right: 8px; bottom: 12px; min-width: 56px; padding: 4px 8px; border-radius: 12px; background: #ffc53d; color: #1f1638; font: 700 36px/1.1 'Averia Serif Libre', Georgia, serif; text-align: center }
-.ficha { width: 100%; padding: 0 6px; display: flex; flex-direction: column; align-items: center; gap: 6px }
-.ficha .cara { max-height: calc(var(--alto) - 56px); max-width: calc(var(--alto) - 56px) }
-.ficha em { max-width: 100%; font-style: normal; font-weight: 700; font-size: 21px; line-height: 1.15; text-align: center; overflow-wrap: anywhere }
+.cromo b { position: absolute; right: 2px; bottom: 8px; width: 84px; height: 60px; display: grid; place-items: center; background: url('./assets/acuarela/mancha.png') center / 100% 100%; color: #1f1638; font: 700 34px/1 'Averia Serif Libre', Georgia, serif }
 
 .resultado { background: var(--barra); color: #fff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; animation: llegar .45s }
 [data-contraste=si] .resultado { border: 2px solid var(--borde) }
 .resultado > img { width: 100%; height: 320px; object-fit: cover; object-position: center 25%; border-radius: 12px; background: #fbfaf6 }
-.toca { display: flex; align-items: center; gap: 14px; line-height: 1.2 }
-.toca strong { font: 700 1.6em/1.1 'Averia Serif Libre', Georgia, serif; color: var(--sol); overflow-wrap: anywhere }
+.resultado strong { color: var(--sol) }
 @keyframes llegar { from { transform: scale(.94) } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
