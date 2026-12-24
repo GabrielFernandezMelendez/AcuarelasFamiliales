@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ContextoClub, useCrearClub } from './aplicacion/useClub';
 import type { Ajustes } from './aplicacion/puertos';
 import { almacenClub, almacenPerfil } from './infraestructura/almacenNavegador';
 import { Boton, Icono } from './ui/atomos';
 import { Bienvenida } from './ui/Bienvenida';
+import { Gota } from './ui/Gota';
+import { Tutorial } from './ui/Tutorial';
 import { DatosNavegador, EsteMes, FormPerfil, PantallaAjustes, PantallaPersona, PantallaSorteo, Perfiles, Subir } from './ui/pantallas';
 
 const NAV: [string, string, string][] = [
@@ -22,16 +25,32 @@ const rutaActual = () => {
   return RUTAS.includes(r) || r.startsWith('persona-') ? r : 'mes';
 };
 
+// Orden de izquierda a derecha: decide hacia dónde se desliza cada cambio
+const ORDEN = ['mes', 'subir', 'sorteo', 'perfiles', 'persona', 'perfil', 'ajustes'];
+const lugar = (r: string) => ORDEN.indexOf(r.startsWith('persona-') ? 'persona' : r);
+
+/** Cambia de pantalla deslizándola, como al pasar página con el dedo. Si el móvil es antiguo, cambia sin más. */
+function deslizar(de: string, a: string, cambiar: () => void) {
+  const raiz = document.documentElement;
+  const quieto = raiz.dataset.quieto === 'si' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (de === a || quieto || !document.startViewTransition) { cambiar(); return; }
+  raiz.dataset.sentido = lugar(a) >= lugar(de) ? 'va' : 'vuelve';
+  const t = document.startViewTransition(() => flushSync(cambiar));
+  t.ready.catch(() => undefined); // si se toca otra sección antes de acabar, se salta esta
+}
+
 export default function App() {
   const c = useCrearClub(almacenClub, almacenPerfil);
   const [ruta, setRuta] = useState(rutaActual);
   const [aviso, setAviso] = useState('');
   const [ajustes, setAjustes] = useState<Ajustes>(almacenPerfil.ajustes);
   const [regalo, setRegalo] = useState(!almacenPerfil.regaloAbierto());
+  const [tutorial, setTutorial] = useState(false);
+  const actual = useRef(ruta);
   const main = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const f = () => setRuta(rutaActual());
+    const f = () => { const de = actual.current, a = rutaActual(); actual.current = a; deslizar(de, a, () => setRuta(a)); };
     addEventListener('hashchange', f);
     return () => removeEventListener('hashchange', f);
   }, []);
@@ -41,6 +60,7 @@ export default function App() {
     const aplicar = () => {
       r.dataset.tema = ajustes.tema === 'auto' ? (oscuro.matches ? 'oscuro' : 'claro') : ajustes.tema;
       r.dataset.letra = String(ajustes.letra);
+      r.dataset.quieto = ajustes.quieto ? 'si' : 'no';
       r.dataset.contraste = ajustes.contraste ? 'si' : 'no';
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(r).getPropertyValue('--barra').trim());
     };
@@ -58,6 +78,7 @@ export default function App() {
   const ir = useCallback((r: string) => { location.hash = r; }, []);
   const { club, yo } = c;
   if (regalo) return <Bienvenida quieto={ajustes.quieto} onFin={() => { almacenPerfil.ponerRegaloAbierto(true); setRegalo(false); }} />;
+  if (tutorial) return <Tutorial onFin={() => setTutorial(false)} />;
   if (!club) return <p className="cargando">Abriendo el club…</p>;
 
   // Primera vez en este navegador: crear perfil. No se muestran los de las demás.
@@ -66,7 +87,7 @@ export default function App() {
       {ruta === 'ajustes' ? (
         <>
           <header><h1>Ajustes</h1><Boton className="en-barra" onClick={() => ir('mes')}>Volver</Boton></header>
-          <main ref={main}><PantallaAjustes a={ajustes} onCambio={setAjustes} verPresentacion={() => setRegalo(true)} /></main>
+          <main ref={main}><PantallaAjustes a={ajustes} onCambio={setAjustes} verPresentacion={() => setRegalo(true)} verTutorial={() => setTutorial(true)} /></main>
         </>
       ) : (
         <main className="entrada">
@@ -96,18 +117,21 @@ export default function App() {
         <main ref={main}>
           <div role="status" className="avisos">{aviso && <p className="bien">{aviso}</p>}</div>
           {c.errorGuardado && <p role="alert" className="error">No se ha podido guardar en este móvil. Puede que no quede espacio o que estés en modo privado.</p>}
-          {base === 'mes' && <EsteMes ir={ir} />}
+          {base === 'mes' && <EsteMes ir={ir} verTutorial={() => setTutorial(true)} />}
           {base === 'subir' && <Subir ir={ir} avisar={setAviso} />}
           {base === 'sorteo' && <PantallaSorteo ir={ir} quieto={ajustes.quieto} />}
           {base === 'perfiles' && <Perfiles ir={ir} />}
           {base === 'persona' && <PantallaPersona key={ruta} id={ruta.slice(8)} ir={ir} />}
           {base === 'perfil' && <FormPerfil club={club} yo={yo} onGuardar={async (a, f) => { await c.guardarPerfil(a, f); setAviso('Tu perfil está guardado.'); ir('perfiles'); }} />}
-          {base === 'ajustes' && <><PantallaAjustes a={ajustes} onCambio={setAjustes} verPresentacion={() => setRegalo(true)} /><DatosNavegador avisar={setAviso} verRegalo={() => setRegalo(true)} /></>}
+          {base === 'ajustes' && <><PantallaAjustes a={ajustes} onCambio={setAjustes} verPresentacion={() => setRegalo(true)} verTutorial={() => setTutorial(true)} /><DatosNavegador avisar={setAviso} verRegalo={() => setRegalo(true)} /></>}
         </main>
         <nav aria-label="Secciones">
-          {NAV.map(([id, texto, d]) => (
-            <a key={id} href={`#${id}`} aria-current={base === id || (id === 'perfiles' && (base === 'persona' || base === 'perfil')) ? 'page' : undefined}><Icono d={d} t={28} />{texto}</a>
-          ))}
+          <div className="pista">
+            <Gota indice={NAV.findIndex(([id]) => id === (base === 'persona' || base === 'perfil' ? 'perfiles' : base))} total={NAV.length} />
+            {NAV.map(([id, texto, d]) => (
+              <a key={id} href={`#${id}`} aria-current={base === id || (id === 'perfiles' && (base === 'persona' || base === 'perfil')) ? 'page' : undefined}><Icono d={d} t={28} />{texto}</a>
+            ))}
+          </div>
         </nav>
       </div>
     </ContextoClub.Provider>

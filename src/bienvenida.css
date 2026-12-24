@@ -82,3 +82,52 @@
 .bienvenida main:has(.carta) .mandos { position: static; background: none }
 .carta .posdata { font-size: .92em; line-height: 1.4; border-top: 2px solid #b79fe3; padding-top: 12px }
 .bienvenida .carta { gap: 11px; padding: 28px 24px 22px }
+
+/* Paso a paso: el texto entra primero y el dibujo le sigue, desde el lado hacia el que se avanza */
+.va { animation: llega-derecha .55s cubic-bezier(.2, .9, .3, 1) both }
+.vuelve { animation: llega-izquierda .55s cubic-bezier(.2, .9, .3, 1) both }
+.escena.va, .escena.vuelve { animation-delay: .07s }
+@keyframes llega-derecha { from { opacity: 0; transform: translateX(70%) rotate(2deg) } }
+@keyframes llega-izquierda { from { opacity: 0; transform: translateX(-70%) rotate(-2deg) } }
+.puntos i { transition: width .3s, background .3s }
+
+/* Tutorial: papel de acuarela de día y la noche del regalo en oscuro */
+.tutorial { color: var(--tinta); background: linear-gradient(#fbfaf600, #fbfaf6cc 40%, #fbfaf600), #fbfaf6 url('./assets/acuarela/papel.jpg') center / 100% 100% }
+[data-tema=oscuro] .tutorial { color: #fff; background: linear-gradient(#1c1244b0, #1c12448c), #2b1f63 url('./assets/regalo/noche.webp') center / cover }
+[data-contraste=si] .tutorial { background: var(--fondo) }
+.bienvenida.tutorial .mensaje-regalo { padding-top: clamp(16px, calc((100vh - 560px) * .4), 110px) }
+[data-tema=claro] .tutorial .mensaje-regalo > * { text-shadow: none }
+[data-tema=claro] .tutorial .texto { color: var(--tinta) }
+[data-tema=claro] .tutorial .puntos i { background: #a99bcf }
+[data-tema=claro] .tutorial .puntos .aqui { background: var(--activo) }
+[data-tema=claro] .tutorial .mandos { background: linear-gradient(#fbfaf600, #fbfaf6f0 22px) }
+[data-tema=claro] .tutorial .papel { box-shadow: 0 8px 22px #43308640 }
+.tutorial .papel { --p: min(56cqw, 66cqh, 270px) }
+
+.t-ruleta { display: grid; grid-template-columns: 60px auto 60px; align-items: center; gap: 8px }
+.t-ruleta .papel { border-color: #6f50b8 }
+.t-ruleta .papel img { animation: rodar-sale 3.4s cubic-bezier(.6, 0, .2, 1) infinite }
+.t-ruleta .papel .pasa { animation-name: rodar-entra }
+@keyframes rodar-sale { 0%, 30% { transform: none } 55%, 100% { transform: translateY(101%) } }
+@keyframes rodar-entra { 0%, 30% { transform: translateY(-101%) } 55%, 100% { transform: none } }
+.t-foto { transform: rotate(-2deg) }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 3s 1s infinite }
+@keyframes flash { 0%, 8% { opacity: 0 } 10% { opacity: 1 } 26%, 100% { opacity: 0 } }
+.boton-foto { position: absolute; left: 50%; bottom: 12px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; display: grid; place-items: center; background: #ffc53d; color: #1f1638; animation: pulsar 3s 1s infinite }
+@keyframes pulsar { 0%, 14%, 100% { transform: none } 7% { transform: scale(.82) } }
+.t-emojis { display: grid; grid-template-columns: repeat(3, auto); gap: 10px 26px; font: min(68px, 26cqh)/1.1 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif }
+.t-emojis span { animation: saltar .5s cubic-bezier(.2, 1.6, .4, 1) both }
+.t-charla { width: min(100%, 340px); display: flex; flex-direction: column; gap: 12px; color: #231a3d }
+.t-charla p { max-width: 82%; padding: 11px 16px; border-radius: 4px 18px 18px 18px; background: #e4dbf8; font-weight: 700; line-height: 1.3; animation: saltar .45s cubic-bezier(.2, 1.4, .4, 1) .4s both; transform-origin: 0 0 }
+.t-charla p:nth-child(2) { align-self: flex-end; border-radius: 18px 4px 18px 18px; background: #ffd97a; animation-delay: 1.1s; transform-origin: 100% 0 }
+.t-charla p:nth-child(3) { animation-delay: 1.8s }
+.t-perfiles { display: flex; gap: 34px; font-size: 1.15em }
+.t-perfiles > div { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: saltar .5s cubic-bezier(.2, 1.4, .4, 1) .3s both }
+.t-perfiles > div + div { animation-delay: .6s }
+.t-perfiles .cara { box-shadow: 0 0 0 4px #fbfaf6, 0 0 0 8px #8f6fd6 }
+.t-letra { font: 700 min(110px, 50cqh)/1 'Averia Serif Libre', Georgia, serif; color: #6f50b8 }
+[data-tema=oscuro] .t-letra { color: #ffc53d }
+.t-letra span { display: block; animation: crecer 2.4s ease-in-out infinite alternate }
+@keyframes crecer { from { transform: scale(.55) } to { transform: scale(1.1) } }
+[data-quieto=si] .tutorial * { animation: none !important }
+[data-tema=oscuro] .tutorial .hoja { filter: brightness(1.9) saturate(.8) }
