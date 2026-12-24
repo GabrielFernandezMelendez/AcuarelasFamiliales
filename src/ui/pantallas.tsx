@@ -38,7 +38,7 @@ export function FormPerfil({ club, yo, onGuardar }: { club: Club; yo?: Persona; 
   );
 }
 
-export function EsteMes({ ir }: { ir: Ir }) {
+export function EsteMes({ ir, verTutorial }: { ir: Ir; verTutorial: () => void }) {
   const { club, mes } = useClub();
   const pagina = paginaDe(mes);
   const meses = [...new Set(club.dibujos.map((d) => d.mes))].sort().reverse();
@@ -60,6 +60,7 @@ export function EsteMes({ ir }: { ir: Ir }) {
           <Boton tipo="principal" className="grande" onClick={() => ir('sorteo')}>Ir al sorteo</Boton>
         </section>
       )}
+      <Boton onClick={verTutorial}>¿Cómo funciona?</Boton>
       {meses.map((m) => (
         <section key={m} className="columna">
           <h2 className="titulo2">{m === mes ? 'Ya lo han pintado' : mayus(nombreMes(m))}</h2>
@@ -159,7 +160,7 @@ export function PantallaPersona({ id, ir }: { id: string; ir: Ir }) {
 const TEMAS: [Tema, string][] = [['auto', 'Como el móvil'], ['claro', 'Claro'], ['oscuro', 'Oscuro']];
 const LETRAS = ['Normal', 'Grande', 'Muy grande'];
 
-export function PantallaAjustes({ a, onCambio, verPresentacion }: { a: Ajustes; onCambio: (a: Ajustes) => void; verPresentacion: () => void }) {
+export function PantallaAjustes({ a, onCambio, verPresentacion, verTutorial }: { a: Ajustes; onCambio: (a: Ajustes) => void; verPresentacion: () => void; verTutorial: () => void }) {
   const Opcion = ({ on, texto, clase, pulsar }: { on: boolean; texto: string; clase?: string; pulsar: () => void }) => (
     <button type="button" className={`opcion ${clase ?? ''}`} aria-pressed={on} onClick={pulsar}><span>{texto}</span>{on && <small>Elegido</small>}</button>
   );
@@ -168,6 +169,7 @@ export function PantallaAjustes({ a, onCambio, verPresentacion }: { a: Ajustes; 
   );
   return (
     <>
+      <Boton onClick={verTutorial}>Ver el tutorial</Boton>
       <Boton onClick={verPresentacion}>Ver de nuevo la presentación</Boton>
       <h2 className="titulo2">Tamaño de la letra</h2>
       <div className="columna">{LETRAS.map((t, i) => <span key={t}>{Opcion({ on: a.letra === i, texto: t, clase: `letra-${i}`, pulsar: () => onCambio({ ...a, letra: i as Ajustes['letra'] }) })}</span>)}</div>
@@ -176,7 +178,7 @@ export function PantallaAjustes({ a, onCambio, verPresentacion }: { a: Ajustes; 
       <h2 className="titulo2">Otras ayudas</h2>
       <div className="columna">
         {Interruptor({ on: a.contraste, texto: 'Más contraste', pulsar: () => onCambio({ ...a, contraste: !a.contraste }) })}
-        {Interruptor({ on: a.quieto, texto: 'Sorteo sin movimiento', pulsar: () => onCambio({ ...a, quieto: !a.quieto }) })}
+        {Interruptor({ on: a.quieto, texto: 'Quitar animaciones', pulsar: () => onCambio({ ...a, quieto: !a.quieto }) })}
       </div>
     </>
   );

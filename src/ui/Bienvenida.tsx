@@ -56,7 +56,7 @@ const PETALOS = Array.from({ length: 28 }, (_, i) => {
 
 /** Presentación que sale la primera vez: se abre el regalo y se cuenta qué es la web. */
 export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => void }) {
-  const [paso, setPaso] = useState(0), [abierto, setAbierto] = useState(false);
+  const [paso, setPaso] = useState(0), [sentido, setSentido] = useState<'va' | 'vuelve'>('va'), [abierto, setAbierto] = useState(false);
   const { suena, poner, alternar, reproductor } = useMusica();
   const titulo = useRef<HTMLHeadingElement>(null), reloj = useRef<number>(undefined);
   useEffect(() => () => clearTimeout(reloj.current), []);
@@ -87,11 +87,11 @@ export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => vo
             <p className="posdata">{POSDATA}</p>
           </article>
         ) : <>
-        <div className="mensaje-regalo" key={paso}>
+        <div className={`mensaje-regalo ${paso > 1 || sentido === 'vuelve' ? sentido : ''}`} key={paso}>
           <h1 ref={titulo} tabIndex={-1}>{PASOS[paso].titulo}</h1>
           <p>{PASOS[paso].texto}</p>
         </div>
-        <div className="escena" aria-hidden="true">
+        <div className={`escena ${paso > 1 || sentido === 'vuelve' ? sentido : ''}`} key={paso < 2 ? 'regalo' : paso} aria-hidden="true">
           {paso < 2 && (
             <div className="regalo">
               <div className="brillo" />
@@ -119,9 +119,9 @@ export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => vo
           {paso === 0 ? <Boton tipo="principal" className="grande" onClick={abrir} aria-disabled={abierto}>{abierto ? 'Abriendo…' : 'Abrir regalo'}</Boton> : (
             <>
               <div className="puntos" role="img" aria-label={`Pantalla ${paso} de ${PASOS.length - 1}`}>{PASOS.slice(1).map((p, i) => <i key={p.titulo} className={i + 1 === paso ? 'aqui' : ''} />)}</div>
-              <Boton tipo="principal" className="grande" onClick={() => (ultimo ? onFin() : setPaso(paso + 1))}>{ultimo ? 'Entrar al club' : 'Siguiente'}</Boton>
+              <Boton tipo="principal" className="grande" onClick={() => { setSentido('va'); if (ultimo) onFin(); else setPaso(paso + 1); }}>{ultimo ? 'Entrar al club' : 'Siguiente'}</Boton>
               <div className="secundarios">
-                {paso > 1 && <Boton tipo="texto" onClick={() => setPaso(paso - 1)}>Atrás</Boton>}
+                {paso > 1 && <Boton tipo="texto" onClick={() => { setSentido('vuelve'); setPaso(paso - 1); }}>Atrás</Boton>}
                 {!ultimo && <Boton tipo="texto" onClick={onFin}>Saltar</Boton>}
               </div>
             </>
