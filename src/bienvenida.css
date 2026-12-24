@@ -80,3 +80,5 @@
 [data-contraste=si] .carta { background: #fff }
 /* Los botones van detrás de la carta para no tapar la firma en móviles bajos */
 .bienvenida main:has(.carta) .mandos { position: static; background: none }
+.carta .posdata { font-size: .92em; line-height: 1.4; border-top: 2px solid #b79fe3; padding-top: 12px }
+.bienvenida .carta { gap: 11px; padding: 28px 24px 22px }
