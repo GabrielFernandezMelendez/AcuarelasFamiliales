@@ -1,6 +1,7 @@
 import { useState, type ButtonHTMLAttributes } from 'react';
 import hoja from '../assets/acuarela/hoja.png';
 import type { Persona } from '../dominio/club';
+import { t as tr } from './idioma';
 
 type Tipo = 'principal' | 'normal' | 'texto';
 export const Boton = ({ tipo = 'normal', className = '', ...r }: { tipo?: Tipo } & ButtonHTMLAttributes<HTMLButtonElement>) =>
@@ -23,7 +24,7 @@ export function ElegirFoto({ texto, camara, preparar, onFoto }: { texto: string;
   return (
     <div>
       <label className="boton normal elegir">
-        {estado === 'cargando' ? 'Preparando la foto…' : texto}
+        {estado === 'cargando' ? tr('Preparando la foto…') : texto}
         <input type="file" accept="image/*" {...(camara ? { capture: 'environment' as const } : {})} onChange={async (e) => {
           const campo = e.target, f = campo.files?.[0];
           if (!f) return;
@@ -32,7 +33,7 @@ export function ElegirFoto({ texto, camara, preparar, onFoto }: { texto: string;
           campo.value = '';
         }} />
       </label>
-      {estado === 'error' && <p role="alert" className="error">No se ha podido abrir esa foto. Prueba con otra.</p>}
+      {estado === 'error' && <p role="alert" className="error">{tr('No se ha podido abrir esa foto. Prueba con otra.')}</p>}
     </div>
   );
 }
@@ -45,7 +46,7 @@ export function BotonConfirmar({ tipo, texto, pregunta, si, onSi }: { tipo?: Tip
     <div className="confirmar" role="group" aria-label={pregunta}>
       <p><strong>{pregunta}</strong></p>
       <div className="fila">
-        <Boton autoFocus onClick={() => setAbierto(false)}>No, dejarlo</Boton>
+        <Boton autoFocus onClick={() => setAbierto(false)}>{tr('No, dejarlo')}</Boton>
         <Boton className="peligro" onClick={() => { setAbierto(false); onSi(); }}>{si}</Boton>
       </div>
     </div>

@@ -1,8 +1,9 @@
 import type { Club } from '../dominio/club';
 
 export type Tema = 'auto' | 'claro' | 'oscuro';
-export interface Ajustes { tema: Tema; letra: 0 | 1 | 2; contraste: boolean; quieto: boolean }
-export const ajustesIniciales: Ajustes = { tema: 'auto', letra: 0, contraste: false, quieto: false };
+export type Idioma = 'es' | 'en';
+export interface Ajustes { idioma: Idioma; tema: Tema; letra: 0 | 1 | 2; contraste: boolean; quieto: boolean }
+export const ajustesIniciales: Ajustes = { idioma: 'es', tema: 'auto', letra: 0, contraste: false, quieto: false };
 
 /**
  * Dónde viven las listas del club. Hoy es este navegador; si un día se quieren

@@ -13,12 +13,12 @@ describe('sorteo', () => {
     expect(p(new Date(2027, 0, 1))).toBe(dic);
     expect(p(new Date(2027, 0, 31, 23, 59, 59))).toBe(dic);
     expect(p(new Date(2027, 1, 1))).not.toBe(dic);
-    expect(D.nombreMes('2026-12')).toBe('diciembre y enero');
-    expect(D.fechaProximo('2026-12')).toBe('1 de febrero');
+    expect(D.mesesDe('2026-12')).toEqual(['2026-12', '2027-01']);
+    expect(D.proximoSorteo('2026-12')).toBe('2027-02');
   });
   it('desde febrero cambia cada mes, también en enero de 2028', () => {
     expect(D.sorteoDeFecha(new Date(2028, 0, 5))).toBe('2028-01');
-    expect(D.nombreMes('2027-12')).toBe('diciembre');
+    expect(D.mesesDe('2027-12')).toEqual(['2027-12']);
     const vistas: number[] = [];
     for (let m = D.PRIMER_MES; vistas.length < D.TOTAL_PAGINAS; m = D.proximoSorteo(m)) vistas.push(D.paginaDe(m));
     expect(vistas).toEqual(D.ORDEN_PAGINAS);

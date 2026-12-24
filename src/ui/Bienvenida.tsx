@@ -7,9 +7,11 @@ import lineas from '../assets/paginas-ejemplo/01.jpg';
 import azafran from '../assets/ejemplos/azafran.jpg';
 import anemona from '../assets/ejemplos/anemona-azul.jpg';
 import musica from '../assets/regalo/noche-de-paz.mp3';
+import type { Idioma } from '../aplicacion/puertos';
 import { Boton, Icono } from './atomos';
+import { t, type Texto } from './idioma';
 
-const PASOS = [
+const PASOS: { titulo: Texto; texto: Texto | '' }[] = [
   { titulo: 'Ha llegado un regalo', texto: 'Es para ti y para toda la familia.' },
   { titulo: '¡Felices fiestas, familia!', texto: 'En estas fechas tan bonitas, lo mejor es estar en familia. Este detalle es para que este año estemos todavía más unidos.' },
   { titulo: 'Un dibujo al mes', texto: 'Cada mes, la ruleta elige una página de tu libro de acuarelas. A toda la familia le sale la misma.' },
@@ -17,13 +19,13 @@ const PASOS = [
   { titulo: 'Querida familia:', texto: '' }
 ];
 /** Carta de la última pantalla. */
-const CARTA = [
+const CARTA: Texto[] = [
   'Este año he querido regalaros algo que no se gasta: un ratito juntos cada mes.',
   'Da igual si la flor sale torcida o si el agua se escapa del dibujo. Lo bonito será ver lo que pinta cada uno y sentir que estamos cerca.',
   'Feliz Navidad, y que el año nuevo venga lleno de color.'
 ];
 const FIRMA = 'Gabriel';
-const POSDATA = 'P. D.: ¿Podéis enviarle el libro a mi tía Urania? Y tía Alba, si puedes, cómpralo tú, que no pude hacer el envío exprés 😅 Y los hombres también estáis invitados a participar.';
+const POSDATA: Texto = 'P. D.: ¿Podéis enviarle el libro a mi tía Urania? Y tía Alba, si puedes, cómpralo tú, que no pude hacer el envío exprés 😅 Y los hombres también estáis invitados a participar.';
 const NOTA = 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z';
 
 /** Música de cajita: empieza al abrir el regalo (los móviles no dejan sonar nada antes de un toque). */
@@ -55,7 +57,7 @@ const PETALOS = Array.from({ length: 28 }, (_, i) => {
 });
 
 /** Presentación que sale la primera vez: se abre el regalo y se cuenta qué es la web. */
-export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => void }) {
+export function Bienvenida({ quieto, idioma, onIdioma, onFin }: { quieto: boolean; idioma: Idioma; onIdioma: (i: Idioma) => void; onFin: () => void }) {
   const [paso, setPaso] = useState(0), [sentido, setSentido] = useState<'va' | 'vuelve'>('va'), [abierto, setAbierto] = useState(false);
   const { suena, poner, alternar, reproductor } = useMusica();
   const titulo = useRef<HTMLHeadingElement>(null), reloj = useRef<number>(undefined);
@@ -76,22 +78,23 @@ export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => vo
       <div className="nieve" aria-hidden="true">{COPOS.map((s, i) => <i key={i} style={s} />)}</div>
       <img className="abeto" src={abeto} alt="" /><img className="abeto derecha" src={abeto} alt="" />
       {reproductor}
-      {abierto && <button type="button" className="musica" onClick={alternar}><Icono d={NOTA} t={22} />{suena ? 'Quitar música' : 'Poner música'}</button>}
+      {!abierto && <button type="button" className="musica" lang={idioma === 'es' ? 'en' : 'es'} onClick={() => onIdioma(idioma === 'es' ? 'en' : 'es')}>{idioma === 'es' ? 'English' : 'Español'}</button>}
+      {abierto && <button type="button" className="musica" onClick={alternar}><Icono d={NOTA} t={22} />{t(suena ? 'Quitar música' : 'Poner música')}</button>}
       <main>
         {ultimo ? (
           <article className="carta">
-            <h1 ref={titulo} tabIndex={-1}>{PASOS[paso].titulo}</h1>
-            {CARTA.map((t) => <p key={t}>{t}</p>)}
-            <p className="despedida">Os quiere,</p>
+            <h1 ref={titulo} tabIndex={-1}>{t(PASOS[paso].titulo)}</h1>
+            {CARTA.map((x) => <p key={x}>{t(x)}</p>)}
+            <p className="despedida">{t('Os quiere,')}</p>
             <p className="firma">{FIRMA}</p>
-            <p className="posdata">{POSDATA}</p>
+            <p className="posdata">{t(POSDATA)}</p>
           </article>
         ) : <>
-        <div className={`mensaje-regalo ${paso > 1 || sentido === 'vuelve' ? sentido : ''}`} key={paso}>
-          <h1 ref={titulo} tabIndex={-1}>{PASOS[paso].titulo}</h1>
-          <p>{PASOS[paso].texto}</p>
+        <div className={`mensaje-regalo ${paso > 1 || sentido === 'vuelve' ? sentido : ''}`} key={`texto-${paso}`}>
+          <h1 ref={titulo} tabIndex={-1}>{t(PASOS[paso].titulo)}</h1>
+          <p>{PASOS[paso].texto && t(PASOS[paso].texto)}</p>
         </div>
-        <div className={`escena ${paso > 1 || sentido === 'vuelve' ? sentido : ''}`} key={paso < 2 ? 'regalo' : paso} aria-hidden="true">
+        <div className={`escena ${paso > 1 || sentido === 'vuelve' ? sentido : ''}`} key={paso < 2 ? 'regalo' : `escena-${paso}`} aria-hidden="true">
           {paso < 2 && (
             <div className="regalo">
               <div className="brillo" />
@@ -109,20 +112,20 @@ export function Bienvenida({ quieto, onFin }: { quieto: boolean; onFin: () => vo
           {paso === 3 && (
             <div className="compartir">
               <div className="papel"><img src={anemona} alt="" /></div>
-              <span className="globo">¡Qué bonito!</span>
+              <span className="globo">{t('¡Qué bonito!')}</span>
               <span className="salta e1">❤️</span><span className="salta e2">👏</span><span className="salta e3">🌸</span>
             </div>
           )}
         </div>
         </>}
         <div className="mandos">
-          {paso === 0 ? <Boton tipo="principal" className="grande" onClick={abrir} aria-disabled={abierto}>{abierto ? 'Abriendo…' : 'Abrir regalo'}</Boton> : (
+          {paso === 0 ? <Boton tipo="principal" className="grande" onClick={abrir} aria-disabled={abierto}>{t(abierto ? 'Abriendo…' : 'Abrir regalo')}</Boton> : (
             <>
-              <div className="puntos" role="img" aria-label={`Pantalla ${paso} de ${PASOS.length - 1}`}>{PASOS.slice(1).map((p, i) => <i key={p.titulo} className={i + 1 === paso ? 'aqui' : ''} />)}</div>
-              <Boton tipo="principal" className="grande" onClick={() => { setSentido('va'); if (ultimo) onFin(); else setPaso(paso + 1); }}>{ultimo ? 'Entrar al club' : 'Siguiente'}</Boton>
+              <div className="puntos" role="img" aria-label={t('Pantalla {n} de {total}', { n: paso, total: PASOS.length - 1 })}>{PASOS.slice(1).map((p, i) => <i key={p.titulo} className={i + 1 === paso ? 'aqui' : ''} />)}</div>
+              <Boton tipo="principal" className="grande" onClick={() => { setSentido('va'); if (ultimo) onFin(); else setPaso(paso + 1); }}>{t(ultimo ? 'Entrar al club' : 'Siguiente')}</Boton>
               <div className="secundarios">
-                {paso > 1 && <Boton tipo="texto" onClick={() => { setSentido('vuelve'); setPaso(paso - 1); }}>Atrás</Boton>}
-                {!ultimo && <Boton tipo="texto" onClick={onFin}>Saltar</Boton>}
+                {paso > 1 && <Boton tipo="texto" onClick={() => { setSentido('vuelve'); setPaso(paso - 1); }}>{t('Atrás')}</Boton>}
+                {!ultimo && <Boton tipo="texto" onClick={onFin}>{t('Saltar')}</Boton>}
               </div>
             </>
           )}
